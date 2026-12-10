@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#16181b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZER01">
+<title>ZER01 · Minhas compras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceef0; --surface:#ffffff; --ink:#16181b; --muted:#6b7177; --line:#dcdfe2;
+  --late:#c8231b; --soon:#a85f00; --ok:#1c7a4a; --accent:#16181b; --on-accent:#ffffff;
+  --font:"Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1113; --surface:#181b1e; --ink:#f1f2f3; --muted:#9aa0a6; --line:#2a2e32;
+    --late:#ff6a5f; --soon:#f0b04a; --ok:#58c98b; --accent:#f1f2f3; --on-accent:#16181b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* topo */
+.topo{display:flex;justify-content:space-between;align-items:baseline;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 8px}
+.marca{font-weight:800;font-stretch:125%;font-size:20px;letter-spacing:.02em}
+.quem{color:var(--muted);font-size:14px}
+
+/* destaque */
+.destaque{margin:8px 0 0;padding:22px 20px 26px;background:var(--accent);color:var(--on-accent)}
+.destaque .frase{font-size:15px;opacity:.78;margin:0 0 6px}
+.destaque .grande{font-size:56px;line-height:1;font-weight:800;font-stretch:112%;margin:0;letter-spacing:-.01em}
+.destaque .detalhe{margin:10px 0 0;font-size:17px}
+.destaque.atraso{background:var(--late);color:#fff}
+.destaque.atraso .frase{opacity:.9}
+
+.resumo{display:flex;gap:0;margin:0;background:var(--surface);border-bottom:1px solid var(--line)}
+.resumo div{flex:1;padding:14px 20px}
+.resumo div+div{border-left:1px solid var(--line)}
+.resumo .n{display:block;font-size:20px;font-weight:700;font-stretch:108%}
+.resumo .t{font-size:13px;color:var(--muted)}
+
+/* listas */
+h2{font-size:15px;font-weight:600;margin:26px 20px 8px;color:var(--muted)}
+.lista{margin:0;padding:0;list-style:none;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lista>li{border-top:1px solid var(--line)}
+.lista>li:first-child{border-top:0}
+.linha{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:14px 20px;position:relative}
+.linha::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;background:var(--line)}
+.linha.atrasada::before{background:var(--late)}
+.linha.breve::before{background:var(--soon)}
+.linha.paga::before{background:var(--ok)}
+.linha .esq{min-width:0}
+.linha .tit{font-weight:600;overflow-wrap:anywhere}
+.linha .sub{font-size:14px;color:var(--muted);margin-top:2px}
+.linha .dir{text-align:right;flex:none}
+.linha .val{font-weight:700;font-stretch:108%}
+.linha .quando{font-size:13px;margin-top:2px;color:var(--muted)}
+.linha .quando.atrasada{color:var(--late);font-weight:600}
+.linha .quando.breve{color:var(--soon);font-weight:600}
+.linha .quando.paga{color:var(--ok);font-weight:600}
+.pagar{margin-top:8px;min-height:36px;padding:7px 18px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px;cursor:pointer}
+.pagar:disabled{opacity:.6;cursor:default}
+
+details.compra>summary{list-style:none;cursor:pointer}
+details.compra>summary::-webkit-details-marker{display:none}
+details.compra[open]>summary{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.corpo{padding:4px 20px 18px;font-size:15px}
+.corpo h3{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.corpo table{width:100%;border-collapse:collapse}
+.corpo td{padding:5px 0;vertical-align:top}
+.corpo td:last-child{text-align:right;white-space:nowrap}
+.corpo .ps{color:var(--muted);font-size:13px}
+
+.vazio{padding:36px 20px;text-align:center;color:var(--muted);background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rodape{margin:26px 20px 0;font-size:13px;color:var(--muted)}
+.rodape a,.rodape button{color:var(--ink);font-weight:600;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+
+/* estado de tela cheia */
+.estado{max-width:420px;margin:0 auto;padding:calc(96px + env(safe-area-inset-top,0px)) 28px 40px;text-align:left}
+.estado .marca{display:block;margin-bottom:28px}
+.estado h1{font-size:26px;line-height:1.15;margin:0 0 10px;font-weight:700;font-stretch:108%}
+.estado p{margin:0;color:var(--muted)}
+.carregando{height:4px;background:var(--line);margin:0 0 0;overflow:hidden;position:relative}
+.carregando::after{content:"";position:absolute;inset:0;width:35%;background:var(--accent);animation:vai 1s ease-in-out infinite alternate}
+@keyframes vai{from{transform:translateX(0)}to{transform:translateX(185%)}}
+@media (prefers-reduced-motion:reduce){.carregando::after{animation:none;width:100%;opacity:.35}}
+
+/* navegação */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav .in{max-width:560px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:0;padding:14px 4px 13px;font-size:14px;color:var(--muted);cursor:pointer;position:relative}
+nav button[aria-selected="true"]{color:var(--ink);font-weight:700}
+nav button[aria-selected="true"]::after{content:"";position:absolute;left:22%;right:22%;top:0;height:3px;background:var(--accent)}
+nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--late);color:#fff;font-size:11px;line-height:18px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"><div class="carregando" role="progressbar" aria-label="Carregando"></div></div>
+
+<script>
+/* ====== CONFIGURAÇÃO ====== */
+const CFG = {
+  SUPABASE_URL: "https://efqolftrbsrlssjynppn.supabase.co",
+  SUPABASE_KEY: "sb_publishable_8X_nPFays64uHe-79mC68Q_AitP_c3l",
+  LOJA: "ZER01",
+  WHATSAPP: "5543996788303", // telefone da loja (com DDI e DDD)
+  API: "/api/cobranca"       // função do carnê, no mesmo projeto da Vercel
+};
+const CHAVE_LOCAL = "zer01_portal_codigo";
+
+/* ====== UTILITÁRIOS ====== */
+const $app = document.getElementById("app");
+const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const partes = s => { const [a, m, d] = String(s).slice(0, 10).split("-").map(Number); return { a, m, d }; };
+const dataCurta = s => { const p = partes(s); return String(p.d).padStart(2, "0") + " " + MESES[p.m - 1]; };
+const dataCompleta = s => { const p = partes(s); return String(p.d).padStart(2, "0") + "/" + String(p.m).padStart(2, "0") + "/" + p.a; };
+const dias = (de, ate) => { const x = partes(de), y = partes(ate); return Math.round((Date.UTC(y.a, y.m - 1, y.d) - Date.UTC(x.a, x.m - 1, x.d)) / 86400000); };
+const FORMAS = { crediario: "Crediário", pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão", cartao_loja: "Cartão da loja", outros: "Outros" };
+const forma = f => FORMAS[f] || (f ? f.charAt(0).toUpperCase() + f.slice(1) : "—");
+
+function el(tag, attrs, ...filhos) {
+  const n = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const f of filhos.flat()) if (f != null && f !== false) n.append(f.nodeType ? f : document.createTextNode(String(f)));
+  return n;
+}
+
+/* ====== DADOS ====== */
+function lerCodigo() {
+  let c = (location.hash || "").replace(/^#/, "").replace(/[^a-zA-Z0-9_-]/g, "");
+  try {
+    if (c) localStorage.setItem(CHAVE_LOCAL, c);
+    else c = localStorage.getItem(CHAVE_LOCAL) || "";
+  } catch (e) {}
+  return c;
+}
+
+async function buscar(codigo) {
+  const r = await fetch(CFG.SUPABASE_URL + "/rest/v1/rpc/portal_dados", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY },
+    body: JSON.stringify({ p_codigo: codigo })
+  });
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+
+function preparar(d) {
+  const vendas = new Map(d.compras.map(v => [v.id, v]));
+  const nomeCompra = v => v ? (v.descricao || (v.itens && v.itens.length ? v.itens.map(i => i.descricao).filter(Boolean).join(", ") : "") || "Compra") : "Compra";
+  const parcelas = d.parcelas.map(p => {
+    const v = vendas.get(p.venda_id);
+    const restante = p.status === "paga" ? 0 : Math.max(Number(p.valor) - Number(p.valor_pago || 0), 0);
+    const dif = dias(d.hoje, p.vencimento);
+    let sit = p.status;
+    if (sit === "pendente" && dif <= 7) sit = "breve";
+    return { ...p, venda: v, nome: nomeCompra(v), restante, dif, sit };
+  });
+  const abertas = parcelas.filter(p => p.status !== "paga").sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  const atrasadas = abertas.filter(p => p.status === "atrasada");
+  return {
+    ...d, vendas, nomeCompra, parcelas, abertas, atrasadas,
+    totalAberto: abertas.reduce((s, p) => s + p.restante, 0),
+    totalAtraso: atrasadas.reduce((s, p) => s + p.restante, 0)
+  };
+}
+
+/* ====== TELAS ====== */
+function quando(p) {
+  if (p.status === "paga") return p.data_pagamento ? "Paga em " + dataCompleta(p.data_pagamento) : "Paga";
+  if (p.dif < 0) return "Venceu há " + (-p.dif) + (p.dif === -1 ? " dia" : " dias");
+  if (p.dif === 0) return "Vence hoje";
+  if (p.dif === 1) return "Vence amanhã";
+  return "Vence em " + p.dif + " dias";
+}
+function rotuloParcela(p) {
+  if (p.tipo === "entrada") return "Entrada";
+  const total = p.venda ? p.venda.parcelas : null;
+  return "Parcela " + p.numero + (total ? " de " + total : "");
+}
+function linhaParcela(p) {
+  const cls = p.sit === "atrasada" ? "atrasada" : p.sit === "breve" ? "breve" : p.sit === "paga" ? "paga" : "";
+  return el("li", null, el("div", { class: "linha " + cls },
+    el("div", { class: "esq" },
+      el("div", { class: "tit" }, p.nome),
+      el("div", { class: "sub" }, rotuloParcela(p) + " · " + dataCompleta(p.vencimento))),
+    el("div", { class: "dir" },
+      el("div", { class: "val" }, brl(p.status === "paga" ? p.valor : p.restante)),
+      el("div", { class: "quando " + cls }, quando(p)),
+      (estado && estado.pix_disponivel && p.status !== "paga")
+        ? el("button", { class: "pagar", onclick: ev => pagarParcela(p, ev.currentTarget) }, "Pagar")
+        : null)));
+}
+
+/* Abre a página de pagamento Pix (a mesma do carnê) para esta parcela. */
+async function pagarParcela(p, botao) {
+  const texto = botao.textContent;
+  botao.disabled = true;
+  botao.textContent = "Abrindo...";
+  try {
+    const r = await fetch(CFG.API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao: "criarTokenParcela", parcelaId: String(p.id) })
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.token) throw new Error((j && j.erro) || "Não foi possível abrir o pagamento.");
+    location.href = "/?token=" + encodeURIComponent(j.token);
+  } catch (e) {
+    alert(e.message || "Não foi possível abrir o pagamento.");
+    botao.disabled = false;
+    botao.textContent = texto;
+  }
+}
+
+function telaInicio(s) {
+  const frag = [];
+  const prox = s.abertas.find(p => p.status !== "atrasada");
+  if (s.atrasadas.length) {
+    const n = s.atrasadas.length;
+    frag.push(el("section", { class: "destaque atraso" },
+      el("p", { class: "frase" }, n === 1 ? "Você tem uma parcela em atraso" : "Você tem " + n + " parcelas em atraso"),
+      el("p", { class: "grande" }, brl(s.totalAtraso)),
+      el("p", { class: "detalhe" }, "Fale com a loja para regularizar.")));
+  } else if (prox) {
+    frag.push(el("section", { class: "destaque" },
+      el("p", { class: "frase" }, "Próximo vencimento"),
+      el("p", { class: "grande" }, dataCurta(prox.vencimento)),
+      el("p", { class: "detalhe" }, brl(prox.restante) + " · " + quando(prox).replace(/^V/, "v"))));
+  } else {
+    frag.push(el("section", { class: "destaque" },
+      el("p", { class: "frase" }, "Situação"),
+      el("p", { class: "grande" }, "Em dia"),
+      el("p", { class: "detalhe" }, "Você não tem nenhuma parcela em aberto.")));
+  }
+  frag.push(el("section", { class: "resumo" },
+    el("div", null, el("span", { class: "n" }, brl(s.totalAberto)), el("span", { class: "t" }, "em aberto")),
+    el("div", null, el("span", { class: "n" }, s.abertas.length), el("span", { class: "t" }, s.abertas.length === 1 ? "parcela a pagar" : "parcelas a pagar"))));
+
+  const lista = s.abertas.slice(0, 4);
+  if (lista.length) {
+    frag.push(el("h2", null, "Próximas parcelas"));
+    frag.push(el("ul", { class: "lista" }, lista.map(linhaParcela)));
+  }
+  const ult = s.pagamentos.slice(0, 3);
+  if (ult.length) {
+    frag.push(el("h2", null, "Últimos pagamentos"));
+    frag.push(el("ul", { class: "lista" }, ult.map(g => linhaPagamento(s, g))));
+  }
+  return frag;
+}
+
+function telaAPagar(s) {
+  if (!s.abertas.length) return [el("h2", null, "Contas a pagar"), el("div", { class: "vazio" }, "Nenhuma parcela em aberto. Tudo em dia!")];
+  const atr = s.abertas.filter(p => p.status === "atrasada");
+  const dem = s.abertas.filter(p => p.status !== "atrasada");
+  const out = [];
+  if (atr.length) { out.push(el("h2", null, "Em atraso")); out.push(el("ul", { class: "lista" }, atr.map(linhaParcela))); }
+  if (dem.length) { out.push(el("h2", null, "A vencer")); out.push(el("ul", { class: "lista" }, dem.map(linhaParcela))); }
+  return out;
+}
+
+function telaCompras(s) {
+  if (!s.compras.length) return [el("h2", null, "Compras"), el("div", { class: "vazio" }, "Nenhuma compra registrada.")];
+  const itens = s.compras.map(v => {
+    const ps = s.parcelas.filter(p => p.venda_id === v.id).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+    const aberto = ps.reduce((t, p) => t + p.restante, 0);
+    const corpo = el("div", { class: "corpo" });
+    if (v.itens && v.itens.length) {
+      corpo.append(el("h3", null, "Itens"), el("table", null, v.itens.map(i =>
+        el("tr", null, el("td", null, (i.quantidade || 1) + "× " + (i.descricao || "Item")), el("td", null, brl(Number(i.valor || 0) * Number(i.quantidade || 1)))))));
+    }
+    corpo.append(el("h3", null, "Pagamento"),
+      el("table", null,
+        el("tr", null, el("td", null, "Forma"), el("td", null, forma(v.forma_pagamento))),
+        Number(v.valor_entrada) > 0 ? el("tr", null, el("td", null, "Entrada"), el("td", null, brl(v.valor_entrada))) : null,
+        el("tr", null, el("td", null, "Total da compra"), el("td", null, brl(v.valor_total)))));
+    if (ps.length) {
+      corpo.append(el("h3", null, "Parcelas"), el("table", null, ps.map(p =>
+        el("tr", null,
+          el("td", null, rotuloParcela(p) + " ", el("span", { class: "ps" }, dataCompleta(p.vencimento))),
+          el("td", null, brl(p.valor) + " ", el("span", { class: "ps" }, p.status === "paga" ? "paga" : p.status === "atrasada" ? "atrasada" : "a vencer"))))));
+    }
+    return el("li", null, el("details", { class: "compra" },
+      el("summary", null, el("div", { class: "linha " + (ps.length && aberto === 0 ? "paga" : ps.some(p => p.status === "atrasada") ? "atrasada" : "") },
+        el("div", { class: "esq" },
+          el("div", { class: "tit" }, s.nomeCompra(v)),
+          el("div", { class: "sub" }, dataCompleta(v.data) + " · " + forma(v.forma_pagamento))),
+        el("div", { class: "dir" },
+          el("div", { class: "val" }, brl(v.valor_total)),
+          el("div", { class: "quando " + (ps.length && aberto === 0 ? "paga" : "") }, ps.length ? (aberto === 0 ? "Quitada" : "Faltam " + brl(aberto)) : "")))),
+      corpo));
+  });
+  return [el("h2", null, "Suas compras"), el("ul", { class: "lista" }, itens)];
+}
+
+function linhaPagamento(s, g) {
+  const p = s.parcelas.find(x => x.id === g.parcela_id);
+  return el("li", null, el("div", { class: "linha paga" },
+    el("div", { class: "esq" },
+      el("div", { class: "tit" }, p ? p.nome : "Pagamento"),
+      el("div", { class: "sub" }, (p ? rotuloParcela(p) + " · " : "") + forma(g.forma))),
+    el("div", { class: "dir" },
+      el("div", { class: "val" }, brl(g.valor)),
+      el("div", { class: "quando" }, dataCompleta(g.data)))));
+}
+
+function telaPagamentos(s) {
+  if (!s.pagamentos.length) return [el("h2", null, "Pagamentos"), el("div", { class: "vazio" }, "Nenhum pagamento registrado ainda.")];
+  const total = s.pagamentos.reduce((t, g) => t + Number(g.valor), 0);
+  return [
+    el("h2", null, "Pagamentos feitos · " + brl(total) + " no total"),
+    el("ul", { class: "lista" }, s.pagamentos.map(g => linhaPagamento(s, g)))
+  ];
+}
+
+/* ====== INSTALAÇÃO NO CELULAR (PWA) ====== */
+let eventoInstalar = null;
+const jaInstalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const podeInstalar = () => !jaInstalado() && (eventoInstalar || ehIOS);
+
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); eventoInstalar = e; if (estado) desenhar(); });
+window.addEventListener("appinstalled", () => { eventoInstalar = null; if (estado) desenhar(); });
+
+async function instalar() {
+  if (eventoInstalar) {
+    eventoInstalar.prompt();
+    await eventoInstalar.userChoice.catch(() => {});
+    eventoInstalar = null;
+    desenhar();
+  } else if (ehIOS) {
+    alert("No iPhone: toque no botão Compartilhar do Safari e depois em \"Adicionar à Tela de Início\".");
+  }
+}
+
+/* O app instalado abre direto no portal do cliente: o manifesto leva o código no endereço inicial. */
+async function manifestoComCodigo(codigo) {
+  try {
+    const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+    const m = await (await fetch("manifest.webmanifest")).json();
+    m.id = base; m.scope = base; m.start_url = base + "#" + codigo;
+    m.icons = m.icons.map(i => ({ ...i, src: base + i.src }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" }));
+    document.querySelector('link[rel="manifest"]').setAttribute("href", url);
+  } catch (e) {}
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+/* ====== MONTAGEM ====== */
+let estado = null, aba = "inicio", codigoAtual = "";
+const ABAS = [["inicio", "Início"], ["apagar", "A pagar"], ["compras", "Compras"], ["pagamentos", "Pagamentos"]];
+
+function desenhar() {
+  const s = estado;
+  const primeiro = (s.cliente && s.cliente.nome ? s.cliente.nome.trim().split(/\s+/)[0] : "");
+  const conteudo = { inicio: telaInicio, apagar: telaAPagar, compras: telaCompras, pagamentos: telaPagamentos }[aba](s);
+  const rodape = el("p", { class: "rodape" },
+    "Atualizado em " + dataCompleta(s.hoje) + ". ",
+    el("button", { onclick: carregar }, "Atualizar"),
+    podeInstalar() ? [" · ", el("button", { onclick: instalar }, "Instalar no celular")] : null,
+    CFG.WHATSAPP ? [" · ", el("a", { href: "https://wa.me/" + CFG.WHATSAPP, rel: "noopener" }, "Falar com a loja")] : null);
+
+  $app.replaceChildren(
+    el("header", { class: "topo wrap" }, el("span", { class: "marca" }, CFG.LOJA), el("span", { class: "quem" }, primeiro ? "Olá, " + primeiro : "")),
+    el("main", { class: "wrap" }, conteudo, rodape),
+    el("nav", { role: "tablist", "aria-label": "Seções" }, el("div", { class: "in" }, ABAS.map(([id, nome]) =>
+      el("button", { role: "tab", "aria-selected": String(aba === id), onclick: () => { aba = id; desenhar(); window.scrollTo(0, 0); } },
+        nome, id === "apagar" && s.atrasadas.length ? el("span", { class: "badge" }, s.atrasadas.length) : null))))
+  );
+}
+
+function mostrarEstado(titulo, texto) {
+  $app.replaceChildren(el("div", { class: "estado" }, el("span", { class: "marca" }, CFG.LOJA), el("h1", null, titulo), el("p", null, texto)));
+}
+
+async function carregar() {
+  if (!codigoAtual) {
+    mostrarEstado("Abra pelo seu link", "Use o link que a " + CFG.LOJA + " enviou para você. Se não tiver mais, peça um novo à loja.");
+    return;
+  }
+  try {
+    const dados = await buscar(codigoAtual);
+    if (!dados) {
+      try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {}
+      mostrarEstado("Link inválido ou desativado", "Peça um novo link à " + CFG.LOJA + " para consultar suas compras.");
+      return;
+    }
+    const primeira = !estado;
+    estado = preparar(dados);
+    desenhar();
+    if (primeira) manifestoComCodigo(codigoAtual);
+  } catch (e) {
+    if (estado) { alert("Não foi possível atualizar agora. Tente de novo em instantes."); return; }
+    mostrarEstado("Não foi possível carregar", "Verifique sua conexão e abra o link de novo.");
+  }
+}
+
+codigoAtual = lerCodigo();
+carregar();
+</script>
+</body>
+</html>
