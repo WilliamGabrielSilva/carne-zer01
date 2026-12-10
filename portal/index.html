@@ -225,6 +225,7 @@ async function pagarParcela(p, botao) {
     });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.token) throw new Error((j && j.erro) || "Não foi possível abrir o pagamento.");
+    try { sessionStorage.setItem("zer01_voltar_portal", codigoAtual); } catch (e) {}
     location.href = "/?token=" + encodeURIComponent(j.token);
   } catch (e) {
     alert(e.message || "Não foi possível abrir o pagamento.");

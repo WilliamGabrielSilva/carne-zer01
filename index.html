@@ -2117,6 +2117,22 @@ h1{
 
     <div class="pagamento">
 
+        <script>
+            (function () {
+                try {
+                    var codigo = sessionStorage.getItem("zer01_voltar_portal") || "";
+                    if (!/^[A-Za-z0-9_-]{32,}$/.test(codigo)) return;
+                    var botao = document.createElement("button");
+                    botao.type = "button";
+                    botao.className = "botao-voltar-painel";
+                    botao.textContent = "← VOLTAR AO PORTAL";
+                    botao.onclick = function () { location.href = "/portal/#" + codigo; };
+                    var atual = document.currentScript;
+                    atual.parentNode.insertBefore(botao, atual);
+                } catch (e) {}
+            })();
+        </script>
+
         <img src="logoTitulo.png" class="logo">
 
         <h1>Pagamento</h1>
