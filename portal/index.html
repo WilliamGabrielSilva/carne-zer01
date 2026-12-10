@@ -75,6 +75,26 @@ h2{font-size:15px;font-weight:600;margin:26px 20px 8px;color:var(--muted)}
 .pagar{margin-top:8px;min-height:36px;padding:7px 18px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px;cursor:pointer}
 .pagar:disabled{opacity:.6;cursor:default}
 
+/* tela de pagamento */
+.voltar{display:block;margin:14px 20px 0;padding:8px 0;background:none;border:0;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}
+.cobranca{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cobranca .lin{display:flex;justify-content:space-between;gap:14px;padding:12px 20px;border-top:1px solid var(--line)}
+.cobranca .lin:first-child{border-top:0}
+.cobranca .lin span{color:var(--muted)}
+.cobranca .lin strong{text-align:right;overflow-wrap:anywhere}
+.cobranca .lin.total{background:var(--accent);color:var(--on-accent);padding:16px 20px;align-items:baseline}
+.cobranca .lin.total span{color:inherit;opacity:.8}
+.cobranca .lin.total strong{font-size:28px;font-weight:800;font-stretch:112%}
+.qrbox{background:#fff;color:#222;margin:14px 20px 0;padding:18px;text-align:center;border:1px solid var(--line)}
+.qrbox .qr{display:inline-block;line-height:0}
+.qrbox p{margin:10px 0 0;font-size:14px}
+.copia{margin:14px 20px 0}
+.copia label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.copia code{display:block;padding:12px;background:var(--surface);border:1px solid var(--line);font-size:12px;word-break:break-all;line-height:1.35;max-height:96px;overflow:auto}
+.acao{display:block;width:calc(100% - 40px);margin:10px 20px 0;min-height:46px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;padding:13px;box-sizing:border-box}
+.acao.sec{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.aviso{margin:14px 20px 0;font-size:14px;color:var(--muted)}
+
 details.compra>summary{list-style:none;cursor:pointer}
 details.compra>summary::-webkit-details-marker{display:none}
 details.compra[open]>summary{background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -107,6 +127,7 @@ nav button[aria-selected="true"]{color:var(--ink);font-weight:700}
 nav button[aria-selected="true"]::after{content:"";position:absolute;left:22%;right:22%;top:0;height:3px;background:var(--accent)}
 nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--late);color:#fff;font-size:11px;line-height:18px;font-weight:700}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
 <div id="app"><div class="carregando" role="progressbar" aria-label="Carregando"></div></div>
@@ -117,8 +138,7 @@ const CFG = {
   SUPABASE_URL: "https://efqolftrbsrlssjynppn.supabase.co",
   SUPABASE_KEY: "sb_publishable_8X_nPFays64uHe-79mC68Q_AitP_c3l",
   LOJA: "ZER01",
-  WHATSAPP: "5543996788303", // telefone da loja (com DDI e DDD)
-  API: "/api/cobranca"       // função do carnê, no mesmo projeto da Vercel
+  WHATSAPP: "5543996788303" // telefone da loja (com DDI e DDD)
 };
 const CHAVE_LOCAL = "zer01_portal_codigo";
 
@@ -208,30 +228,127 @@ function linhaParcela(p) {
       el("div", { class: "val" }, brl(p.status === "paga" ? p.valor : p.restante)),
       el("div", { class: "quando " + cls }, quando(p)),
       (estado && estado.pix_disponivel && p.status !== "paga")
-        ? el("button", { class: "pagar", onclick: ev => pagarParcela(p, ev.currentTarget) }, "Pagar")
+        ? el("button", { class: "pagar", onclick: () => abrirPagamento(p) }, "Pagar")
         : null)));
 }
 
-/* Abre a página de pagamento Pix (a mesma do carnê) para esta parcela. */
-async function pagarParcela(p, botao) {
-  const texto = botao.textContent;
-  botao.disabled = true;
-  botao.textContent = "Abrindo...";
-  try {
-    const r = await fetch(CFG.API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ acao: "criarTokenParcela", parcelaId: String(p.id) })
-    });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j || !j.token) throw new Error((j && j.erro) || "Não foi possível abrir o pagamento.");
-    try { sessionStorage.setItem("zer01_voltar_portal", codigoAtual); } catch (e) {}
-    location.href = "/?token=" + encodeURIComponent(j.token);
-  } catch (e) {
-    alert(e.message || "Não foi possível abrir o pagamento.");
-    botao.disabled = false;
-    botao.textContent = texto;
+/* ====== PAGAMENTO PIX ====== */
+let pagando = null, pixAtual = "";
+
+/* Mesmo cálculo do carnê: multa fixa + juros por dia de atraso, sobre o que falta pagar. */
+function cobranca(p, s) {
+  const original = p.restante;
+  const diasAtraso = Math.max(0, -p.dif);
+  const pm = Number(s.carne.multa || 0), pj = Number(s.carne.juros || 0);
+  let multa = 0, juros = 0;
+  if (diasAtraso > 0) {
+    multa = original * (pm / 100);
+    juros = original * (pj / 100) * diasAtraso;
   }
+  multa = Math.round(multa * 100) / 100;
+  juros = Math.round(juros * 100) / 100;
+  const total = Math.round((original + multa + juros) * 100) / 100;
+  return { original, diasAtraso, multa, juros, total };
+}
+
+/* Pix "copia e cola" (BR Code estático) com a chave da loja e o valor. */
+function gerarPix(chave, valor) {
+  function campo(id, v) { v = String(v); return id + v.length.toString().padStart(2, "0") + v; }
+  function crc16(texto) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < texto.length; i++) {
+      crc ^= texto.charCodeAt(i) << 8;
+      for (let k = 0; k < 8; k++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  }
+  chave = String(chave || "").trim();
+  if (!chave) throw new Error("Chave PIX não cadastrada.");
+  const v = Number(valor);
+  if (!Number.isFinite(v) || v <= 0) throw new Error("Valor do PIX inválido.");
+  let payload = "";
+  payload += campo("00", "01");
+  payload += campo("26", campo("00", "BR.GOV.BCB.PIX") + campo("01", chave));
+  payload += campo("52", "0000");
+  payload += campo("53", "986");
+  payload += campo("54", v.toFixed(2));
+  payload += campo("58", "BR");
+  payload += campo("59", "ZER01");
+  payload += campo("60", "LONDRINA");
+  payload += campo("62", campo("05", "***"));
+  payload += "6304";
+  return payload + crc16(payload);
+}
+
+function abrirPagamento(p) {
+  pagando = p;
+  try { history.pushState({ pagar: true }, ""); } catch (e) {}
+  desenhar();
+  window.scrollTo(0, 0);
+}
+
+function fecharPagamento() {
+  if (history.state && history.state.pagar) history.back();
+  else { pagando = null; desenhar(); }
+}
+
+window.addEventListener("popstate", () => { if (pagando) { pagando = null; if (estado) desenhar(); } });
+
+async function copiarTexto(texto, botao) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch (e) {
+    const t = document.createElement("textarea");
+    t.value = texto; document.body.append(t); t.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    t.remove();
+  }
+  const antes = botao.textContent;
+  botao.textContent = "Copiado!";
+  setTimeout(() => { botao.textContent = antes; }, 1800);
+}
+
+function montarQR() {
+  const alvo = document.getElementById("qr");
+  if (!alvo || !pixAtual) return;
+  if (typeof QRCode === "undefined") { alvo.replaceChildren("Não foi possível carregar o QR Code. Use o Pix copia e cola abaixo."); return; }
+  new QRCode(alvo, { text: pixAtual, width: 224, height: 224, correctLevel: QRCode.CorrectLevel.M });
+}
+
+function telaCobranca(s, p) {
+  const voltar = el("button", { class: "voltar", onclick: fecharPagamento }, "← Voltar");
+  const c = cobranca(p, s);
+  if (!(c.total > 0)) return [voltar, el("div", { class: "vazio" }, "Esta parcela já está paga.")];
+  let codigo;
+  try { codigo = gerarPix(s.carne.pix, c.total); }
+  catch (e) { return [voltar, el("div", { class: "vazio" }, "Não foi possível gerar o Pix agora. Fale com a loja.")]; }
+  pixAtual = codigo;
+
+  const lin = (r, v, cls) => el("div", { class: "lin " + (cls || "") }, el("span", null, r), el("strong", null, v));
+  const linhas = [
+    lin("Compra", p.nome),
+    lin("Parcela", rotuloParcela(p)),
+    lin("Vencimento", dataCompleta(p.vencimento))
+  ];
+  if (c.diasAtraso > 0) {
+    linhas.push(lin("Dias em atraso", String(c.diasAtraso)), lin("Valor original", brl(c.original)),
+      lin("Multa", brl(c.multa)), lin("Juros", brl(c.juros)));
+  }
+  linhas.push(lin("Total para pagamento", brl(c.total), "total"));
+
+  const msg = "Olá! Paguei a " + rotuloParcela(p).toLowerCase() + " da compra \"" + p.nome + "\" (" + brl(c.total) + ") pelo Pix"
+    + (s.cliente && s.cliente.nome ? ". Cliente: " + s.cliente.nome : "") + ". Segue o comprovante.";
+
+  const botaoCopiar = el("button", { class: "acao", onclick: ev => copiarTexto(codigo, ev.currentTarget) }, "Copiar Pix");
+  return [
+    voltar,
+    el("h2", null, c.diasAtraso > 0 ? "Esta parcela está em atraso" : "Pagar com Pix"),
+    el("section", { class: "cobranca" }, linhas),
+    el("div", { class: "qrbox" }, el("div", { class: "qr", id: "qr" }), el("p", null, "Escaneie o QR Code para pagar " + brl(c.total) + ".")),
+    el("div", { class: "copia" }, el("label", null, "Pix copia e cola"), el("code", null, codigo)),
+    botaoCopiar,
+    CFG.WHATSAPP ? el("a", { class: "acao sec", href: "https://wa.me/" + CFG.WHATSAPP + "?text=" + encodeURIComponent(msg), rel: "noopener" }, "Enviar comprovante pelo WhatsApp") : null,
+    el("p", { class: "aviso" }, "Depois de pagar, envie o comprovante para a loja. A baixa da parcela é feita pela loja.")
+  ];
 }
 
 function telaInicio(s) {
@@ -378,7 +495,7 @@ const ABAS = [["inicio", "Início"], ["apagar", "A pagar"], ["compras", "Compras
 function desenhar() {
   const s = estado;
   const primeiro = (s.cliente && s.cliente.nome ? s.cliente.nome.trim().split(/\s+/)[0] : "");
-  const conteudo = { inicio: telaInicio, apagar: telaAPagar, compras: telaCompras, pagamentos: telaPagamentos }[aba](s);
+  const conteudo = pagando ? telaCobranca(s, pagando) : { inicio: telaInicio, apagar: telaAPagar, compras: telaCompras, pagamentos: telaPagamentos }[aba](s);
   const rodape = el("p", { class: "rodape" },
     "Atualizado em " + dataCompleta(s.hoje) + ". ",
     el("button", { onclick: carregar }, "Atualizar"),
@@ -389,9 +506,10 @@ function desenhar() {
     el("header", { class: "topo wrap" }, el("span", { class: "marca" }, CFG.LOJA), el("span", { class: "quem" }, primeiro ? "Olá, " + primeiro : "")),
     el("main", { class: "wrap" }, conteudo, rodape),
     el("nav", { role: "tablist", "aria-label": "Seções" }, el("div", { class: "in" }, ABAS.map(([id, nome]) =>
-      el("button", { role: "tab", "aria-selected": String(aba === id), onclick: () => { aba = id; desenhar(); window.scrollTo(0, 0); } },
+      el("button", { role: "tab", "aria-selected": String(aba === id), onclick: () => { aba = id; pagando = null; desenhar(); window.scrollTo(0, 0); } },
         nome, id === "apagar" && s.atrasadas.length ? el("span", { class: "badge" }, s.atrasadas.length) : null))))
   );
+  if (pagando) montarQR();
 }
 
 function mostrarEstado(titulo, texto) {
@@ -411,6 +529,7 @@ async function carregar() {
       return;
     }
     const primeira = !estado;
+    pagando = null;
     estado = preparar(dados);
     desenhar();
     if (primeira) manifestoComCodigo(codigoAtual);
