@@ -1,9 +1,9 @@
 /* Service worker do portal ZER01.
    Guarda só a "casca" do app (página, ícones). Os dados do cliente
    vêm sempre da internet e nunca ficam guardados aqui. */
-const CACHE = "zer01-portal-v1";
+const CACHE = "zer01-portal-v2";
 const CASCA = ["./", "index.html", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+  "logo.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CASCA)).then(() => self.skipWaiting()));
