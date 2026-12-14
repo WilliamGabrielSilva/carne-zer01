@@ -1,7 +1,7 @@
 /* Service worker do portal ZER01.
    Guarda só a "casca" do app (página, ícones). Os dados do cliente
    vêm sempre da internet e nunca ficam guardados aqui. */
-const CACHE = "zer01-portal-v2";
+const CACHE = "zer01-portal-v3";
 const CASCA = ["./", "index.html", "manifest.webmanifest",
   "logo.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 

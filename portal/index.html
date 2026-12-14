@@ -214,6 +214,12 @@ details.compra[open]>summary{background:var(--card2)}
 .estado h1{font-size:25px;line-height:1.2;font-weight:800;margin-bottom:10px}
 .estado p{color:var(--mut)}
 .estado .btn{margin-top:22px}
+.estado .btn + .btn{margin-top:10px}
+.campo{width:100%;min-height:50px;margin-top:22px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit}
+.campo::placeholder{color:var(--mut)}
+.campo:focus{outline:none;border-color:var(--red)}
+.estado .btn.apos-campo{margin-top:12px}
+.erro{color:var(--red-tx);font-size:13.5px;margin-top:10px;min-height:1.3em}
 
 /* ---------- carregamento ---------- */
 .esqueleto{max-width:1040px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
@@ -306,13 +312,23 @@ function ico(nome, tam) {
 }
 
 /* ====== DADOS ====== */
+function limparCodigo(v) { return String(v || "").replace(/[^a-zA-Z0-9_-]/g, ""); }
+
 function lerCodigo() {
-  let c = (location.hash || "").replace(/^#/, "").replace(/[^a-zA-Z0-9_-]/g, "");
+  let c = limparCodigo((location.hash || "").replace(/^#/, ""));
+  if (!c) c = limparCodigo(new URLSearchParams(location.search).get("c"));
   try {
     if (c) localStorage.setItem(CHAVE_LOCAL, c);
     else c = localStorage.getItem(CHAVE_LOCAL) || "";
   } catch (e) {}
   return c;
+}
+
+/* Extrai o código de um link colado (#CODIGO, ?c=CODIGO) ou do próprio código. */
+function codigoDoTexto(texto) {
+  const t = String(texto || "").trim();
+  const m = t.match(/[?&#]c=([A-Za-z0-9_-]{32,128})/) || t.match(/#([A-Za-z0-9_-]{32,128})/) || t.match(/^([A-Za-z0-9_-]{32,128})$/);
+  return m ? m[1] : "";
 }
 
 async function buscar(codigo) {
@@ -681,15 +697,34 @@ async function instalar() {
   }
 }
 
-/* O app instalado abre direto no portal do cliente: o manifesto leva o código no endereço inicial. */
+/* O app instalado abre direto no portal do cliente: o manifesto leva o código no endereço inicial.
+   O manifesto vem da função /api/manifest (o iPhone não aceita manifesto montado na página). */
 async function manifestoComCodigo(codigo) {
+  const link = document.querySelector('link[rel="manifest"]');
   try {
+    const url = "/api/manifest?c=" + encodeURIComponent(codigo);
+    const r = await fetch(url, { cache: "no-store" });
+    if (r.ok && /json/.test(r.headers.get("content-type") || "")) { link.setAttribute("href", url); return; }
+  } catch (e) {}
+  try { /* plano B: manifesto montado aqui (funciona no Android) */
     const base = location.origin + location.pathname.replace(/[^/]*$/, "");
     const m = await (await fetch("manifest.webmanifest")).json();
     m.id = base; m.scope = base; m.start_url = base + "#" + codigo;
     m.icons = m.icons.map(i => ({ ...i, src: base + i.src }));
-    const url = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" }));
-    document.querySelector('link[rel="manifest"]').setAttribute("href", url);
+    link.setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" })));
+  } catch (e) {}
+}
+
+/* O iPhone guarda os dados do app instalado separados dos do Safari. Por isso o código
+   precisa estar no endereço (?c=) quando o app é adicionado e quando ele abre. */
+function ajustarEndereco(codigo) {
+  try {
+    const url = new URL(location.href);
+    if (jaInstalado()) {
+      if (url.search || url.hash) history.replaceState(history.state, "", url.pathname);
+    } else if (ehIOS) {
+      history.replaceState(history.state, "", url.pathname + "?c=" + codigo);
+    }
   } catch (e) {}
 }
 
@@ -728,6 +763,24 @@ function desenhar() {
   if (pagando) montarQR();
 }
 
+function mostrarEntrada(titulo, texto) {
+  const campo = el("input", { class: "campo", type: "text", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+    placeholder: "Cole aqui o link que a loja enviou", "aria-label": "Link do portal" });
+  const erro = el("p", { class: "erro", role: "alert" });
+  const entrar = () => {
+    const c = codigoDoTexto(campo.value);
+    if (!c) { erro.textContent = "Não reconheci esse link. Copie o link inteiro que a loja enviou."; return; }
+    codigoAtual = c;
+    try { localStorage.setItem(CHAVE_LOCAL, c); } catch (e) {}
+    carregar();
+  };
+  campo.addEventListener("keydown", ev => { if (ev.key === "Enter") entrar(); });
+  const filhos = [el("img", { src: "logo.png", alt: "ZER01 Moda Masculina" }), el("h1", null, titulo), el("p", null, texto), campo, erro,
+    el("button", { class: "btn btn-primary btn-bloco apos-campo", onclick: entrar }, "Entrar")];
+  if (CFG.WHATSAPP) filhos.push(el("a", { class: "btn btn-ghost btn-bloco", href: msgWhats("Olá! Preciso de um novo link para acessar minha conta na ZER01."), rel: "noopener" }, ico("whatsapp", 20), "Pedir link à loja"));
+  $app.replaceChildren(el("div", { class: "estado" }, filhos));
+}
+
 function mostrarEstado(titulo, texto) {
   const filhos = [el("img", { src: "logo.png", alt: "ZER01 Moda Masculina" }), el("h1", null, titulo), el("p", null, texto)];
   if (CFG.WHATSAPP) filhos.push(el("a", { class: "btn btn-primary", href: msgWhats("Olá! Preciso de um novo link para acessar minha conta na ZER01."), rel: "noopener" }, ico("whatsapp", 20), "Falar com a loja"));
@@ -736,21 +789,21 @@ function mostrarEstado(titulo, texto) {
 
 async function carregar() {
   if (!codigoAtual) {
-    mostrarEstado("Abra pelo seu link", "Use o link que a " + CFG.LOJA + " enviou para você. Se não tiver mais, peça um novo à loja.");
+    mostrarEntrada("Abra pelo seu link", "Use o link que a " + CFG.LOJA + " enviou para você. Se o app não abriu direto, cole o link abaixo.");
     return;
   }
   try {
     const dados = await buscar(codigoAtual);
     if (!dados) {
       try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {}
-      mostrarEstado("Link inválido ou desativado", "Peça um novo link à " + CFG.LOJA + " para consultar suas compras.");
+      mostrarEntrada("Link inválido ou desativado", "Cole um link novo ou peça à " + CFG.LOJA + " para consultar suas compras.");
       return;
     }
     const primeira = !estado;
     pagando = null;
     estado = preparar(dados);
     desenhar();
-    if (primeira) manifestoComCodigo(codigoAtual);
+    if (primeira) { ajustarEndereco(codigoAtual); manifestoComCodigo(codigoAtual); }
   } catch (e) {
     if (estado) { alert("Não foi possível atualizar agora. Tente de novo em instantes."); return; }
     mostrarEstado("Não foi possível carregar", "Verifique sua conexão e abra o link de novo.");
