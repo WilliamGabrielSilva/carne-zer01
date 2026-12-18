@@ -671,12 +671,19 @@ function paginaPix() {
   ];
 }
 
+/* Nome amigável da chave usada num carnê (a lista de chaves precisa estar carregada). */
+function nomeChave(pix) {
+  const k = CHAVES && CHAVES.find(x => x.chave === pix);
+  return k ? k.nome + " (" + maskChave(pix) + ")" : maskChave(pix);
+}
+
 /* ====== AÇÕES: CLIENTE E CARNÊ ====== */
 async function abrirCliente(id) {
   const base = D.porId.get(id);
   const corpo = el("div", null, el("div", { class: "sk", style: "height:80px;margin-top:8px" }), el("div", { class: "sk", style: "height:160px;margin-top:12px" }));
   abrirJanela({ titulo: base ? base.nome : "Cliente", subtitulo: base && base.cpf_cnpj ? maskDoc(base.cpf_cnpj) : "", corpo, gaveta: true });
   try {
+    if (!CHAVES) { try { await carregarChaves(); } catch (_) {} }
     const det = await rpc("admin_cliente_detalhe", { p_cliente_id: id });
     if (!janelaAtual) return;
     corpo.replaceChildren(...conteudoCliente(base, det));
@@ -708,12 +715,13 @@ function conteudoCliente(c, det) {
   if (k) {
     const link = linkPortal(k.codigo);
     caixa.append(
-      el("p", null, "Carnê ativo desde " + dataCompleta(k.criado_em) + " · multa " + Number(k.multa) + "% · juros " + Number(k.juros) + "% ao dia · Pix " + maskChave(k.pix)),
+      el("p", null, "Carnê ativo desde " + dataCompleta(k.criado_em) + " · multa " + Number(k.multa) + "% · juros " + Number(k.juros) + "% ao dia · Pix " + nomeChave(k.pix)),
       el("input", { class: "campo", readonly: true, value: link, "aria-label": "Link do cliente", onfocus: ev => ev.target.select() }),
       el("div", { class: "botoes" },
         el("button", { class: "btn btn-ghost btn-sm", onclick: ev => copiar(link, ev.currentTarget) }, ico("copy", 16), "Copiar link"),
         el("a", { class: "btn btn-primary btn-sm", target: "_blank", rel: "noopener", href: waLink(c.telefone, "Olá, " + primeiroNome(c.nome) + "! Este é o seu link para acompanhar suas compras, parcelas e pagamentos na ZER01: " + link) }, ico("whatsapp", 16), "Enviar pelo WhatsApp"),
         el("a", { class: "btn btn-ghost btn-sm", target: "_blank", rel: "noopener", href: link }, ico("externo", 16), "Abrir portal"),
+        el("button", { class: "btn btn-ghost btn-sm", onclick: () => abrirTrocarPix(c) }, "Trocar chave Pix"),
         el("button", { class: "btn btn-perigo btn-sm", onclick: () => novoLink(c) }, "Gerar novo link")));
   } else {
     caixa.append(el("p", null, "Este cliente ainda não tem carnê."),
@@ -738,6 +746,40 @@ function conteudoCliente(c, det) {
     el("div", null, det.pagamentos.slice(0, 5).map(g => el("div", { class: "mini" },
       el("div", null, forma(g.forma), el("span", { class: "s" }, dataCompleta(g.data))), el("div", { class: "v", style: "color:var(--ok)" }, brl(g.valor)))))));
   return blocos;
+}
+
+async function abrirTrocarPix(c) {
+  const k = c.carne;
+  let opcoes;
+  try { opcoes = (CHAVES || await carregarChaves()).filter(x => x.ativo && x.chave !== k.pix); }
+  catch (e) { return toast(mensagemErro(e), "erro"); }
+  const corpo = el("div");
+  abrirJanela({ titulo: "Trocar chave Pix", subtitulo: c.nome, corpo });
+  corpo.append(el("div", { class: "caixa" }, el("p", null, "Chave atual deste carnê"), el("strong", { style: "display:block;margin-top:4px;overflow-wrap:anywhere" }, nomeChave(k.pix))));
+  if (!opcoes.length) {
+    corpo.append(el("p", { style: "color:var(--mut);margin-top:16px" }, "Não há outra chave Pix ativa para escolher. Cadastre a nova chave em Chaves Pix primeiro."),
+      el("button", { class: "btn btn-primary btn-bloco", style: "margin-top:16px", onclick: () => { fecharJanela(); ir("pix"); } }, "Ir para Chaves Pix"));
+    return;
+  }
+  const sel = el("select", { class: "campo", id: "t-chave" }, opcoes.map(x => el("option", { value: x.chave }, x.nome + (x.banco ? " · " + x.banco : "") + " · " + maskChave(x.chave))));
+  const erro = el("p", { class: "erro", role: "alert" });
+  const botao = el("button", { class: "btn btn-primary btn-bloco", type: "submit" }, "Trocar chave");
+  corpo.append(el("form", { onsubmit: async ev => {
+    ev.preventDefault(); erro.textContent = "";
+    const escolhida = opcoes.find(x => x.chave === sel.value);
+    if (!confirm("Trocar a chave Pix do carnê de " + c.nome + " para \"" + escolhida.nome + "\"?\n\nOs próximos pagamentos desse cliente passam a cair nessa conta.")) return;
+    botao.disabled = true; botao.textContent = "Trocando...";
+    try {
+      await rpc("admin_carne_trocar_pix", { p_cliente_id: c.id, p_pix: sel.value });
+      await Promise.all([carregarPainel(), carregarChaves()]);
+      fecharJanela(); desenhar();
+      toast("Chave Pix do carnê atualizada.");
+      abrirCliente(c.id);
+    } catch (e) { erro.textContent = mensagemErro(e); botao.disabled = false; botao.textContent = "Trocar chave"; }
+  } },
+    el("div", { class: "campo-grupo" }, el("label", { for: "t-chave" }, "Nova chave Pix"), sel),
+    el("p", { style: "color:var(--mut);font-size:13.5px;margin-top:14px" }, "O link do cliente continua o mesmo. O portal passa a gerar o Pix com a nova chave na próxima vez que for aberto ou atualizado. Carnês já impressos e links de pagamento já enviados continuam com a chave anterior."),
+    erro, el("div", { style: "margin-top:12px" }, botao)));
 }
 
 async function novoLink(c) {
