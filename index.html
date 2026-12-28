@@ -7,7 +7,13 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D10">
-<link rel="icon" href="../portal/icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZER01 Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ZER01 · Área administrativa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +35,7 @@
 html{color-scheme:dark;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 var(--font);font-variant-numeric:tabular-nums;min-height:100vh}
 h1,h2,h3,h4,p{margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .ico{display:inline-flex;flex:none;line-height:0}
@@ -187,6 +193,43 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
 .check{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:600}
 .check input{width:20px;height:20px;accent-color:var(--red)}
 
+
+/* ---------- pedidos e produtos ---------- */
+.alerta.amarelo{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 10%,var(--card))}
+.alerta.amarelo .ico{color:var(--warn)}
+.prod-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.prod:hover{border-color:#3a424d;transform:translateY(-2px)}
+.prod.off{opacity:.62}
+.prod-img{aspect-ratio:4/5;background:var(--card2);display:grid;place-items:center;color:var(--mut);overflow:hidden}
+.prod-img img{width:100%;height:100%;object-fit:cover;display:block}
+.prod-info{padding:12px 13px 14px}
+.prod-info h3{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+.prod-info p{font-size:12.5px;color:var(--mut);margin-top:2px}
+.prod-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.prod-linha strong{font-size:15px;font-weight:800}
+.fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.foto{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .capa{position:absolute;left:6px;bottom:6px;background:var(--red-d);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
+.foto-btn{position:absolute;top:5px;left:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(11,13,16,.75);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.foto-btn.fx{left:auto;right:5px;font-size:18px}
+.foto.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--mut);font-size:12px;font-weight:700;border-style:dashed}
+.foto.add:hover{border-color:var(--mut);color:var(--tx)}
+.vars{display:flex;flex-direction:column;gap:8px}
+.var-cab,.var-linha{display:grid;grid-template-columns:1fr 1.2fr 84px 42px;gap:8px;align-items:center}
+.var-cab span{font-size:12px;font-weight:700;color:var(--mut)}
+.var-linha .campo{min-height:42px;padding:0 10px}
+.var-linha .icon-btn{width:42px;height:42px}
+@media (min-width:960px){ .prod-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))} }
+
+.faixas{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.faixa-linha{display:grid;grid-template-columns:1fr 1fr 42px;gap:10px;align-items:end}
+.faixa-linha label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.faixa-linha .campo{min-height:44px;padding:0 12px}
+.faixa-linha .icon-btn{width:44px;height:44px}
+.resumo-faixas{margin-top:12px;font-size:13px;color:var(--tx);line-height:1.6}
+
 /* ---------- avisos ---------- */
 .toasts{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
 .toast{pointer-events:auto;max-width:440px;background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:12px;padding:12px 16px;font-weight:600;font-size:14px;box-shadow:var(--sombra);animation:entra .22s ease both}
@@ -249,7 +292,7 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
 const CFG = {
   SUPABASE_URL: "https://efqolftrbsrlssjynppn.supabase.co",
   SUPABASE_KEY: "sb_publishable_8X_nPFays64uHe-79mC68Q_AitP_c3l",
-  LOGO: "../portal/logo.png"
+  LOGO: "logo.png"
 };
 const PORTAL = location.origin + "/portal/";
 
@@ -300,6 +343,11 @@ const ICONES = {
   editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   lixo: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
   atualizar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4.5v4h-4"/>',
+  download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
+  pedidos: '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  produtos: '<path d="M3.5 4.5v7.6l8.4 8.4a1.4 1.4 0 0 0 2 0l6.6-6.6a1.4 1.4 0 0 0 0-2L12.1 3.5H4.5a1 1 0 0 0-1 1z"/><circle cx="8" cy="8" r="1.4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  imagem: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
   externo: '<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2H10"/>'
 };
 function ico(nome, tam) {
@@ -419,6 +467,31 @@ function abrirJanela({ titulo, subtitulo, corpo, gaveta }) {
   return fundo;
 }
 
+/* ====== INSTALAÇÃO NO CELULAR (PWA) ====== */
+let eventoInstalar = null;
+const jaInstalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const podeInstalar = () => !jaInstalado() && (!!eventoInstalar || ehIOS);
+function atualizarBotoesInstalar() { document.querySelectorAll("[data-instalar]").forEach(b => { b.hidden = !podeInstalar(); }); }
+function botaoInstalar(classe, ...conteudo) {
+  return el("button", { class: classe, type: "button", "data-instalar": "", hidden: !podeInstalar(), title: "Instalar app", "aria-label": "Instalar app", onclick: instalar }, ...conteudo);
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); eventoInstalar = e; atualizarBotoesInstalar(); });
+window.addEventListener("appinstalled", () => { eventoInstalar = null; atualizarBotoesInstalar(); toast("App instalado."); });
+async function instalar() {
+  if (eventoInstalar) {
+    eventoInstalar.prompt();
+    await eventoInstalar.userChoice.catch(() => {});
+    eventoInstalar = null;
+    atualizarBotoesInstalar();
+  } else if (ehIOS) {
+    alert("No iPhone: toque no botão Compartilhar do Safari (o quadrado com a seta) e depois em \"Adicionar à Tela de Início\".");
+  }
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
 /* ====== ENTRADA (LOGIN) ====== */
 function telaLogin(aviso) {
   janelaAtual && fecharJanela();
@@ -441,7 +514,8 @@ function telaLogin(aviso) {
     el("img", { src: CFG.LOGO, alt: "ZER01 Moda Masculina" }),
     el("h1", null, "Área administrativa"),
     el("p", { class: "sub" }, "Entre para acessar os carnês e recebimentos."),
-    form)));
+    form,
+    botaoInstalar("btn btn-ghost btn-bloco", ico("download", 18), "Instalar no celular"))));
   email.focus();
 }
 
@@ -456,6 +530,7 @@ async function iniciarSessao() {
     el("div", { class: "sk", style: "height:44px" }), el("div", { class: "sk", style: "height:120px" }), el("div", { class: "sk", style: "height:90px" })));
   try {
     await carregarPainel();
+    try { await carregarPedidos(); } catch (_) { PED = []; }
     const { data } = await sb.auth.getSession();
     usuarioEmail = (data && data.session && data.session.user && data.session.user.email) || "";
     desenhar();
@@ -501,7 +576,7 @@ const normalizar = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f
 
 /* ====== PÁGINAS ====== */
 let pagina = "painel";
-const estadoTela = { clientes: { filtro: "todos", busca: "" }, carnes: { filtro: "carnes", busca: "" }, cobrancas: { filtro: "todas", busca: "" } };
+const estadoTela = { clientes: { filtro: "todos", busca: "" }, carnes: { filtro: "carnes", busca: "" }, cobrancas: { filtro: "todas", busca: "" }, pedidos: { filtro: "pendente", busca: "" }, produtos: { filtro: "todos", busca: "" } };
 
 function paginaPainel() {
   const k = D.kpis;
@@ -517,6 +592,13 @@ function paginaPainel() {
       kpi("Clientes", String(k.clientes), k.carnes_ativos + " com carnê ativo"),
       kpi("Parcelas pendentes", String(k.parcelas_pendentes), nAtr + " atrasadas", nAtr ? "warn" : ""))
   ];
+  const nPed = pendentes();
+  if (nPed) {
+    blocos.push(el("section", { class: "alerta amarelo" }, ico("pedidos", 22),
+      el("div", null, el("h3", null, nPed + (nPed === 1 ? " pedido aguardando aprovação" : " pedidos aguardando aprovação")),
+        el("p", null, "Compras feitas pelos clientes no app com o limite do cartão da loja.")),
+      el("button", { class: "btn btn-primary btn-sm", onclick: () => ir("pedidos", { filtro: "pendente" }) }, "Ver pedidos")));
+  }
   if (nAtr) {
     blocos.push(el("section", { class: "alerta" }, ico("alert", 22),
       el("div", null, el("h3", null, nAtr + (nAtr === 1 ? " parcela em atraso" : " parcelas em atraso")),
@@ -567,9 +649,9 @@ function listaTabela(cols, cabecalhos, linhas, total, unidade, vazio) {
 function refazerLista(qual) {
   const alvo = document.getElementById("lista-" + qual);
   if (!alvo) return;
-  const nova = qual === "clientes" ? paginaClientes() : qual === "carnes" ? paginaCarnes() : paginaCobrancas();
-  const novoAlvo = nova.find(n => n.id === "lista-" + qual);
-  if (novoAlvo) alvo.replaceWith(novoAlvo);
+  const fn = { clientes: paginaClientes, carnes: paginaCarnes, cobrancas: paginaCobrancas, pedidos: paginaPedidos, produtos: paginaProdutos }[qual];
+  const nova = fn().find(n => n && n.id === "lista-" + qual);
+  if (nova) alvo.replaceWith(nova);
 }
 
 function paginaCarnes() {
@@ -729,6 +811,12 @@ function conteudoCliente(c, det) {
   }
   blocos.push(el("div", { class: "bloco" }, el("h4", null, "Carnê e link de acesso"), caixa));
 
+  /* PIN de compra no app */
+  blocos.push(el("div", { class: "bloco" }, el("h4", null, "PIN de compra no app"),
+    el("div", { class: "caixa" },
+      el("p", null, det.tem_pin ? "O cliente já criou o PIN e o usa para confirmar as compras no app." : "O cliente ainda não criou o PIN. Ele cria na primeira compra pelo app."),
+      det.tem_pin ? el("div", { class: "botoes" }, el("button", { class: "btn btn-perigo btn-sm", onclick: () => redefinirPin(c) }, "Redefinir PIN")) : null)));
+
   /* parcelas */
   const linhaParc = p => {
     const tom = p.status === "paga" ? "ok" : p.status === "atrasada" ? "red" : p.dif <= 3 ? "warn" : "";
@@ -780,6 +868,12 @@ async function abrirTrocarPix(c) {
     el("div", { class: "campo-grupo" }, el("label", { for: "t-chave" }, "Nova chave Pix"), sel),
     el("p", { style: "color:var(--mut);font-size:13.5px;margin-top:14px" }, "O link do cliente continua o mesmo. O portal passa a gerar o Pix com a nova chave na próxima vez que for aberto ou atualizado. Carnês já impressos e links de pagamento já enviados continuam com a chave anterior."),
     erro, el("div", { style: "margin-top:12px" }, botao)));
+}
+
+async function redefinirPin(c) {
+  if (!confirm("Redefinir o PIN de compra de " + c.nome + "?\n\nNa próxima compra pelo app ele vai criar um PIN novo.")) return;
+  try { await rpc("admin_pin_resetar", { p_cliente_id: c.id }); toast("PIN redefinido."); fecharJanela(); abrirCliente(c.id); }
+  catch (e) { toast(mensagemErro(e), "erro"); }
 }
 
 async function novoLink(c) {
@@ -871,9 +965,359 @@ async function excluirPix(k) {
   catch (e) { toast(mensagemErro(e), "erro"); }
 }
 
+/* ====== PEDIDOS E PRODUTOS (CATÁLOGO) ====== */
+let PED = [], CAT = null;
+const STATUS_PED = { pendente: ["Pendente", "warn"], aprovado: ["Aprovado", "ok"], recusado: ["Recusado", "red"], cancelado: ["Cancelado", ""] };
+const dataHora = iso => { const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+const descVariacao = i => [i.tamanho, i.cor].filter(Boolean).join(" · ");
+const pendentes = () => PED.filter(p => p.status === "pendente").length;
+
+async function carregarPedidos() {
+  PED = (await rpc("admin_pedidos")) || [];
+  PED.forEach(p => { p.total = Number(p.total); });
+}
+async function carregarCatalogo() {
+  CAT = await rpc("admin_catalogo");
+  CAT.produtos.forEach(p => { p.preco = Number(p.preco); p.variacoes.forEach(v => { v.quantidade = Number(v.quantidade); }); });
+}
+const estoqueTotal = p => p.variacoes.reduce((s, v) => s + v.quantidade, 0);
+const resumoItens = p => p.itens.length ? p.itens[0].nome + (p.itens.length > 1 ? " + " + (p.itens.length - 1) + (p.itens.length === 2 ? " item" : " itens") : "") : "—";
+
+/* ---------- página: pedidos ---------- */
+function paginaPedidos() {
+  const est = estadoTela.pedidos;
+  const conta = s => PED.filter(p => p.status === s).length;
+  const termo = normalizar(est.busca).replace("#", "");
+  const lista = PED.filter(p => (est.filtro === "todos" || p.status === est.filtro) &&
+    (!termo || normalizar(p.cliente.nome).includes(termo) || String(p.numero) === termo));
+  const linhas = lista.map(p => el("div", { class: "lin" },
+    el("div", { class: "cel nome" }, el("strong", null, p.cliente.nome), el("small", null, "Pedido #" + p.numero + " · " + resumoItens(p))),
+    el("div", { class: "cel", "data-r": "Data" }, dataHora(p.criado_em)),
+    el("div", { class: "cel", "data-r": "Total" }, brl(p.total) + " · " + p.parcelas + "x"),
+    el("div", { class: "cel", "data-r": "Entrega" }, p.entrega_tipo === "entrega" ? "Entrega" : "Retirada"),
+    el("div", { class: "cel", "data-r": "Situação" }, chip(STATUS_PED[p.status][0], STATUS_PED[p.status][1])),
+    el("div", { class: "cel acao" }, el("button", { class: p.status === "pendente" ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm", onclick: () => abrirPedido(p.id) }, p.status === "pendente" ? "Analisar" : "Ver"))));
+  return [
+    cabPagina("Pedidos", "Compras feitas pelos clientes no app, com o limite do cartão da loja."),
+    el("div", { class: "barra-ferr" },
+      campoBusca(est.busca, "Buscar por cliente ou nº do pedido", v => { est.busca = v; refazerLista("pedidos"); }),
+      filtros([["pendente", "Pendentes", conta("pendente")], ["aprovado", "Aprovados", conta("aprovado")], ["recusado", "Recusados", conta("recusado")], ["cancelado", "Cancelados", conta("cancelado")], ["todos", "Todos", PED.length]],
+        est.filtro, id => { est.filtro = id; desenhar(); })),
+    el("div", { id: "lista-pedidos" }, listaTabela("--cols:minmax(240px,2.4fr) 150px 130px 100px 120px 110px",
+      ["Cliente / pedido", "Data", "Total", "Entrega", "Situação", ""], linhas, lista.length, "pedido",
+      est.filtro === "pendente" ? "Nenhum pedido aguardando aprovação." : "Nenhum pedido encontrado."))
+  ];
+}
+
+function msgPedido(p) {
+  const nome = primeiroNome(p.cliente.nome);
+  if (p.status === "aprovado") {
+    const onde = p.entrega_tipo === "entrega" ? "Vamos entregar em: " + p.entrega_endereco + "." : "Você já pode retirar na loja.";
+    return "Olá, " + nome + "! Seu pedido #" + p.numero + " na ZER01 foi aprovado (" + brl(p.total) + " em " + p.parcelas + "x no cartão da loja). " + onde;
+  }
+  if (p.status === "recusado") return "Olá, " + nome + "! Não foi possível aprovar seu pedido #" + p.numero + " na ZER01" + (p.motivo_recusa ? ": " + p.motivo_recusa : ".") + " Qualquer dúvida, é só chamar.";
+  return "Olá, " + nome + "! Sobre seu pedido #" + p.numero + " na ZER01 Moda Masculina.";
+}
+
+function abrirPedido(id) {
+  const p = PED.find(x => x.id === id);
+  if (!p) return;
+  const [rot, tom] = STATUS_PED[p.status];
+  const corpo = el("div");
+  const erro = el("p", { class: "erro", role: "alert" });
+
+  corpo.append(el("div", { class: "bloco", style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+    chip(rot, tom), chip(p.entrega_tipo === "entrega" ? "Entrega" : "Retirada na loja", ""), el("span", { style: "color:var(--mut);font-size:13.5px" }, dataHora(p.criado_em))));
+
+  corpo.append(el("div", { class: "bloco" }, el("h4", null, "Itens"),
+    el("div", null, p.itens.map(i => el("div", { class: "mini" },
+      el("div", null, i.nome, descVariacao(i) ? el("span", { class: "s" }, descVariacao(i)) : null),
+      el("div", { class: "v" }, i.quantidade + "× " + brl(i.preco_unit))))),
+    el("div", { class: "mini" }, el("div", null, el("strong", null, "Total")), el("div", { class: "v" }, brl(p.total))),
+    el("div", { class: "mini" }, el("div", null, "Parcelamento"), el("div", { class: "v" }, p.parcelas + "x de " + brl(Math.round(p.total / p.parcelas * 100) / 100)))));
+
+  if (p.entrega_tipo === "entrega") corpo.append(el("div", { class: "bloco" }, el("h4", null, "Endereço de entrega"), el("div", { class: "caixa" }, el("p", { style: "color:var(--tx)" }, p.entrega_endereco || "—"))));
+  if (p.observacoes) corpo.append(el("div", { class: "bloco" }, el("h4", null, "Observação do cliente"), el("div", { class: "caixa" }, el("p", { style: "color:var(--tx)" }, p.observacoes))));
+
+  if (p.status === "pendente" && p.credito) {
+    const k = p.credito;
+    const outros = Number(k.reservado) - p.total;
+    const livre = k.aprovado == null ? 0 : Number(k.aprovado) - Number(k.em_aberto) - outros;
+    const ok = k.elegivel && livre + 0.005 >= p.total;
+    corpo.append(el("div", { class: "bloco" }, el("h4", null, "Crédito do cliente agora"),
+      el("div", { class: "caixa" },
+        el("div", { class: "mini" }, el("div", null, "Limite aprovado"), el("div", { class: "v" }, k.aprovado == null ? "—" : brl(k.aprovado))),
+        el("div", { class: "mini" }, el("div", null, "Em aberto"), el("div", { class: "v" }, brl(k.em_aberto))),
+        outros > 0.004 ? el("div", { class: "mini" }, el("div", null, "Outros pedidos pendentes"), el("div", { class: "v" }, brl(outros))) : null,
+        el("div", { class: "mini" }, el("div", null, "Disponível para este pedido"), el("div", { class: "v", style: "color:" + (ok ? "var(--ok)" : "var(--red-tx)") }, brl(Math.max(livre, 0)))),
+        !k.elegivel ? el("p", { style: "color:var(--red-tx);margin-top:8px;font-weight:600" }, k.motivo) : (!ok ? el("p", { style: "color:var(--red-tx);margin-top:8px;font-weight:600" }, "O limite disponível não cobre este pedido.") : null))));
+  }
+  if (p.status === "recusado" && p.motivo_recusa) corpo.append(el("div", { class: "bloco" }, el("h4", null, "Motivo da recusa"), el("div", { class: "caixa" }, el("p", { style: "color:var(--tx)" }, p.motivo_recusa))));
+  if (p.decidido_em) corpo.append(el("p", { style: "color:var(--mut);font-size:13px;margin-top:14px" }, (p.status === "cancelado" ? "Cancelado" : p.status === "aprovado" ? "Aprovado" : "Recusado") + " em " + dataHora(p.decidido_em) + (p.decidido_por && p.decidido_por !== "cliente" ? " por " + p.decidido_por : p.decidido_por === "cliente" ? " pelo cliente" : "")));
+  if (p.status === "aprovado") corpo.append(el("p", { style: "color:var(--ok);font-size:13.5px;margin-top:8px;font-weight:600" }, "Venda criada no cartão da loja. As parcelas já aparecem em Cobranças."));
+
+  corpo.append(erro);
+  const botoes = el("div", { class: "botoes" });
+  if (p.status === "pendente") {
+    const bAprovar = el("button", { class: "btn btn-primary", onclick: () => aprovarPedido(p, bAprovar, erro) }, ico("check", 18), "Aprovar e criar venda");
+    botoes.append(bAprovar, el("button", { class: "btn btn-perigo", onclick: () => abrirRecusa(p) }, "Recusar"));
+  }
+  if (p.cliente.telefone && p.status !== "pendente" && p.status !== "cancelado")
+    botoes.append(el("a", { class: "btn btn-ghost", target: "_blank", rel: "noopener", href: waLink(p.cliente.telefone, msgPedido(p)) }, ico("whatsapp", 18), "Avisar o cliente"));
+  if (p.cliente.telefone && p.status === "pendente")
+    botoes.append(el("a", { class: "btn btn-ghost", target: "_blank", rel: "noopener", href: waLink(p.cliente.telefone, msgPedido(p)) }, ico("whatsapp", 18), "Chamar o cliente"));
+  botoes.append(el("button", { class: "btn btn-ghost", onclick: () => { fecharJanela(); abrirCliente(p.cliente.id); } }, "Ver cliente"));
+  corpo.append(botoes);
+  abrirJanela({ titulo: "Pedido #" + p.numero, subtitulo: p.cliente.nome + " · " + brl(p.total), corpo, gaveta: true });
+}
+
+async function aprovarPedido(p, botao, erro) {
+  if (!confirm("Aprovar o pedido #" + p.numero + " de " + p.cliente.nome + "?\n\nSerá criada uma venda no cartão da loja de " + brl(p.total) + " em " + p.parcelas + "x.")) return;
+  erro.textContent = ""; botao.disabled = true;
+  try {
+    await rpc("admin_pedido_aprovar", { p_pedido_id: p.id });
+    await Promise.all([carregarPedidos(), carregarPainel()]);
+    fecharJanela(); desenhar();
+    toast("Pedido aprovado. Venda criada.");
+    abrirPedido(p.id);
+  } catch (e) { erro.textContent = mensagemErro(e); botao.disabled = false; }
+}
+
+function abrirRecusa(p) {
+  const motivo = el("textarea", { class: "campo", id: "r-motivo", rows: "3", maxlength: "200", placeholder: "Ex.: produto indisponível no momento", style: "padding:12px;min-height:90px" });
+  const erro = el("p", { class: "erro", role: "alert" });
+  const botao = el("button", { class: "btn btn-perigo btn-bloco", type: "submit" }, "Recusar pedido");
+  abrirJanela({ titulo: "Recusar pedido #" + p.numero, subtitulo: p.cliente.nome, corpo: el("form", { onsubmit: async ev => {
+    ev.preventDefault(); erro.textContent = ""; botao.disabled = true;
+    try {
+      await rpc("admin_pedido_recusar", { p_pedido_id: p.id, p_motivo: motivo.value });
+      await carregarPedidos(); if (CAT) await carregarCatalogo();
+      fecharJanela(); desenhar(); toast("Pedido recusado. O estoque foi devolvido.");
+      abrirPedido(p.id);
+    } catch (e) { erro.textContent = mensagemErro(e); botao.disabled = false; }
+  } },
+    el("div", { class: "campo-grupo", style: "margin-top:4px" }, el("label", { for: "r-motivo" }, "Motivo (o cliente poderá ver)"), motivo),
+    el("p", { style: "color:var(--mut);font-size:13.5px;margin-top:12px" }, "Os itens reservados voltam para o estoque."),
+    erro, el("div", { style: "margin-top:12px" }, botao)) });
+  motivo.focus();
+}
+
+/* ---------- faixas de parcelamento (por valor do carrinho) ---------- */
+function caixaParcelamento() {
+  const regras = (CAT.parcelamento && CAT.parcelamento.length ? CAT.parcelamento : [{ valor_minimo: 0, max_parcelas: 1 }])
+    .map(r => ({ valor_minimo: String(r.valor_minimo), max_parcelas: Number(r.max_parcelas) }));
+  const lista = el("div", { class: "faixas" });
+  const resumo = el("p", { class: "resumo-faixas" });
+  const erro = el("p", { class: "erro", role: "alert" });
+  const resumir = () => {
+    const ord = regras.map(r => ({ min: Number(r.valor_minimo || 0), max: r.max_parcelas })).filter(r => Number.isFinite(r.min)).sort((a, b) => a.min - b.min);
+    const partes = [];
+    if (ord.length && ord[0].min > 0) partes.push("Abaixo de " + brl(ord[0].min) + ": 1x (à vista)");
+    ord.forEach((r, i) => {
+      const prox = ord[i + 1];
+      partes.push(prox ? brl(r.min) + " a " + brl(prox.min - 0.01) + ": até " + r.max + "x" : (i === 0 && r.min === 0 ? "Qualquer valor: até " + r.max + "x" : "A partir de " + brl(r.min) + ": até " + r.max + "x"));
+    });
+    resumo.textContent = partes.join("  ·  ");
+  };
+  const pintar = () => {
+    lista.replaceChildren(...regras.map((r, i) => {
+      const sel = el("select", { class: "campo", "aria-label": "Parcelas da faixa " + (i + 1), onchange: ev => { r.max_parcelas = Number(ev.target.value); resumir(); } },
+        Array.from({ length: 12 }, (_, k) => el("option", { value: String(k + 1) }, (k + 1) + "x")));
+      sel.value = String(r.max_parcelas);
+      return el("div", { class: "faixa-linha" },
+        el("label", null, "A partir de (R$)", el("input", { class: "campo", type: "number", min: "0", step: "0.01", inputmode: "decimal", value: r.valor_minimo, placeholder: "0,00", "aria-label": "Valor mínimo da faixa " + (i + 1), oninput: ev => { r.valor_minimo = ev.target.value; resumir(); } })),
+        el("label", null, "Parcelar em até", sel),
+        el("button", { type: "button", class: "icon-btn", "aria-label": "Remover faixa", disabled: regras.length <= 1, onclick: () => { regras.splice(i, 1); pintar(); } }, ico("lixo", 18)));
+    }));
+    resumir();
+  };
+  pintar();
+  return el("section", { class: "caixa", style: "margin-bottom:16px" },
+    el("h3", { style: "font-size:15.5px;font-weight:800" }, "Parcelamento no app, por valor da compra"),
+    el("p", { style: "margin-top:4px" }, "Defina até quantas vezes o cliente pode parcelar conforme o total do carrinho. A faixa mais alta atingida vale."),
+    lista, resumo, erro,
+    el("div", { class: "botoes" },
+      el("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: () => { regras.push({ valor_minimo: "", max_parcelas: regras.length ? regras[regras.length - 1].max_parcelas : 1 }); pintar(); } }, ico("mais", 16), "Adicionar faixa"),
+      el("button", { type: "button", class: "btn btn-primary btn-sm", onclick: async ev => {
+        erro.textContent = "";
+        const envio = regras.map(r => ({ valor_minimo: r.valor_minimo === "" ? NaN : Number(r.valor_minimo), max_parcelas: r.max_parcelas }));
+        if (envio.some(r => !Number.isFinite(r.valor_minimo) || r.valor_minimo < 0)) { erro.textContent = "Preencha o valor inicial de todas as faixas."; return; }
+        ev.currentTarget.disabled = true;
+        try { await rpc("admin_parcelamento_salvar", { p_regras: envio }); await carregarCatalogo(); desenhar(); toast("Faixas de parcelamento salvas."); }
+        catch (e) { erro.textContent = mensagemErro(e); ev.currentTarget.disabled = false; }
+      } }, "Salvar faixas")));
+}
+
+/* ---------- página: produtos ---------- */
+function paginaProdutos() {
+  if (!CAT) {
+    carregarCatalogo().then(() => { if (pagina === "produtos") desenhar(); }).catch(e => toast(mensagemErro(e), "erro"));
+    return [cabPagina("Produtos", "Catálogo da loja no app."), el("div", { class: "sk", style: "height:160px" })];
+  }
+  const est = estadoTela.produtos;
+  const ativos = CAT.produtos.filter(p => p.ativo);
+  const semEstoque = ativos.filter(p => estoqueTotal(p) === 0);
+  const termo = normalizar(est.busca);
+  const lista = CAT.produtos.filter(p => {
+    if (est.filtro === "ativos" && !p.ativo) return false;
+    if (est.filtro === "inativos" && p.ativo) return false;
+    if (est.filtro === "sem" && estoqueTotal(p) > 0) return false;
+    return !termo || normalizar(p.nome).includes(termo) || normalizar(p.categoria).includes(termo);
+  });
+  const cards = lista.map(p => {
+    const est2 = estoqueTotal(p);
+    const abrir = () => abrirProdutoForm(p);
+    return el("article", { class: "prod" + (p.ativo ? "" : " off"), tabindex: "0", role: "button", "aria-label": "Editar " + p.nome, onclick: abrir, onkeydown: ev => { if (ev.key === "Enter") abrir(); } },
+      el("div", { class: "prod-img" }, p.imagens[0] ? el("img", { src: p.imagens[0], alt: p.nome, loading: "lazy" }) : ico("imagem", 34)),
+      el("div", { class: "prod-info" },
+        el("h3", null, p.nome),
+        el("p", null, p.categoria || "Sem categoria"),
+        el("div", { class: "prod-linha" }, el("strong", null, brl(p.preco)), est2 === 0 ? chip("Esgotado", "red") : chip(est2 + (est2 === 1 ? " unidade" : " unidades"), "ok")),
+        !p.ativo ? el("div", { style: "margin-top:8px" }, chip("Inativo", "")) : null));
+  });
+  return [
+    cabPagina("Produtos", "Catálogo, fotos e estoque por tamanho e cor.", el("button", { class: "btn btn-primary", onclick: () => abrirProdutoForm(null) }, ico("mais", 18), "Novo produto")),
+    el("section", { class: "kpis", style: "margin-bottom:16px" },
+      kpi("Produtos ativos", String(ativos.length), "visíveis no app", "ok"),
+      kpi("Unidades em estoque", String(ativos.reduce((s, p) => s + estoqueTotal(p), 0)), "soma dos produtos ativos"),
+      kpi("Esgotados", String(semEstoque.length), "produtos ativos sem estoque", semEstoque.length ? "warn" : "")),
+    caixaParcelamento(),
+    el("div", { class: "barra-ferr" },
+      campoBusca(est.busca, "Buscar produto ou categoria", v => { est.busca = v; refazerLista("produtos"); }),
+      filtros([["todos", "Todos", CAT.produtos.length], ["ativos", "Ativos", ativos.length], ["inativos", "Inativos", CAT.produtos.length - ativos.length], ["sem", "Sem estoque", CAT.produtos.filter(p => estoqueTotal(p) === 0).length]], est.filtro, id => { est.filtro = id; desenhar(); })),
+    el("div", { id: "lista-produtos" },
+      el("div", { class: "contagem" }, lista.length + (lista.length === 1 ? " produto" : " produtos")),
+      cards.length ? el("div", { class: "prod-grid" }, cards) : el("div", { class: "vazio" }, CAT.produtos.length ? "Nenhum produto encontrado." : "Nenhum produto cadastrado ainda. Toque em Novo produto."))
+  ];
+}
+
+async function comprimirImagem(arquivo) {
+  const bmp = await createImageBitmap(arquivo);
+  const esc = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * esc)); c.height = Math.max(1, Math.round(bmp.height * esc));
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("Não foi possível processar a imagem.")), "image/jpeg", 0.82));
+}
+async function enviarFoto(arquivo, produtoId) {
+  const blob = await comprimirImagem(arquivo);
+  const caminho = "produtos/" + produtoId + "/" + crypto.randomUUID() + ".jpg";
+  const { error } = await sb.storage.from("catalogo").upload(caminho, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+  if (error) throw error;
+  return sb.storage.from("catalogo").getPublicUrl(caminho).data.publicUrl;
+}
+
+function abrirProdutoForm(prod) {
+  const novo = !prod;
+  const id = prod ? prod.id : crypto.randomUUID();
+  const imagens = prod ? prod.imagens.slice() : [];
+  const vars = prod ? prod.variacoes.map(v => ({ ...v })) : [];
+  let enviando = 0;
+
+  const nome = el("input", { class: "campo", id: "f-nome", value: prod ? prod.nome : "", maxlength: "120", placeholder: "Ex.: Camisa polo piquet" });
+  const categoria = el("input", { class: "campo", id: "f-cat", value: prod && prod.categoria ? prod.categoria : "", maxlength: "60", placeholder: "Ex.: Camisas", list: "f-cats" });
+  const cats = el("datalist", { id: "f-cats" }, [...new Set(CAT.produtos.map(p => p.categoria).filter(Boolean))].map(c => el("option", { value: c })));
+  const preco = el("input", { class: "campo", id: "f-preco", type: "number", step: "0.01", min: "0", inputmode: "decimal", value: prod ? String(prod.preco) : "", placeholder: "0,00" });
+  const desc = el("textarea", { class: "campo", id: "f-desc", rows: "3", maxlength: "2000", placeholder: "Tecido, caimento, cuidados…", style: "padding:12px;min-height:90px" });
+  desc.value = prod && prod.descricao ? prod.descricao : "";
+  const ativo = el("input", { type: "checkbox", id: "f-ativo" }); ativo.checked = prod ? !!prod.ativo : true;
+  const erro = el("p", { class: "erro", role: "alert" });
+
+  /* fotos */
+  const fotosBox = el("div", { class: "fotos" });
+  const desenharFotos = () => {
+    fotosBox.replaceChildren(...imagens.map((url, i) => el("div", { class: "foto" },
+      el("img", { src: url, alt: "Foto " + (i + 1) }),
+      i === 0 ? el("span", { class: "capa" }, "Capa") : el("button", { type: "button", class: "foto-btn", title: "Tornar capa", "aria-label": "Tornar capa", onclick: () => { imagens.unshift(imagens.splice(i, 1)[0]); desenharFotos(); } }, "★"),
+      el("button", { type: "button", class: "foto-btn fx", title: "Remover foto", "aria-label": "Remover foto", onclick: () => { imagens.splice(i, 1); desenharFotos(); } }, "×"))),
+      el("label", { class: "foto add", title: "Adicionar fotos" }, ico("imagem", 26), el("span", null, imagens.length >= 8 ? "Máx. 8" : "Adicionar"),
+        el("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: async ev => {
+          const arqs = Array.from(ev.target.files).slice(0, 8 - imagens.length); ev.target.value = "";
+          for (const a of arqs) {
+            enviando++; botaoSalvar.disabled = true;
+            try { imagens.push(await enviarFoto(a, id)); desenharFotos(); }
+            catch (e) { toast("Não foi possível enviar a foto: " + mensagemErro(e), "erro"); }
+            finally { enviando--; if (!enviando) botaoSalvar.disabled = false; }
+          }
+        } })));
+    if (imagens.length >= 8) fotosBox.lastChild.style.display = "none";
+  };
+
+  /* variações */
+  const varsBox = el("div", { class: "vars" });
+  const desenharVars = () => {
+    const filhos = [];
+    if (vars.length) filhos.push(el("div", { class: "var-cab" }, el("span", null, "Tamanho"), el("span", null, "Cor"), el("span", null, "Qtd."), el("span", null, "")));
+    vars.forEach((v, i) => filhos.push(el("div", { class: "var-linha" },
+      el("input", { class: "campo", value: v.tamanho, placeholder: "M", maxlength: "20", list: "f-tams", "aria-label": "Tamanho", oninput: ev => { v.tamanho = ev.target.value; } }),
+      el("input", { class: "campo", value: v.cor, placeholder: "Preta", maxlength: "40", "aria-label": "Cor", oninput: ev => { v.cor = ev.target.value; } }),
+      el("input", { class: "campo", type: "number", min: "0", step: "1", inputmode: "numeric", value: String(v.quantidade), "aria-label": "Quantidade", oninput: ev => { v.quantidade = ev.target.value; } }),
+      el("button", { type: "button", class: "icon-btn", "aria-label": "Remover variação", onclick: () => { vars.splice(i, 1); desenharVars(); } }, ico("lixo", 18)))));
+    if (!vars.length) filhos.push(el("p", { style: "color:var(--mut);font-size:13.5px" }, "Adicione ao menos uma variação com quantidade em estoque."));
+    varsBox.replaceChildren(...filhos);
+  };
+  const tams = el("datalist", { id: "f-tams" }, ["P", "M", "G", "GG", "XG", "36", "38", "40", "42", "44", "46", "48", "Único"].map(t => el("option", { value: t })));
+  const gradeCor = el("input", { class: "campo", placeholder: "Cor da grade (opcional)", maxlength: "40", "aria-label": "Cor da grade", style: "flex:1;min-width:140px" });
+  const gradeTams = ["P", "M", "G", "GG"];
+  const gradeSel = new Set(["P", "M", "G", "GG"]);
+  const gradeChips = el("div", { class: "filtros", style: "flex-wrap:wrap" }, ["P", "M", "G", "GG", "XG"].map(t =>
+    el("button", { type: "button", class: "filtro", "aria-pressed": String(gradeSel.has(t)), onclick: ev => { gradeSel.has(t) ? gradeSel.delete(t) : gradeSel.add(t); ev.currentTarget.setAttribute("aria-pressed", String(gradeSel.has(t))); } }, t)));
+
+  const botaoSalvar = el("button", { class: "btn btn-primary btn-bloco", type: "submit" }, novo ? "Cadastrar produto" : "Salvar alterações");
+  const form = el("form", { onsubmit: async ev => {
+    ev.preventDefault(); erro.textContent = "";
+    if (!nome.value.trim()) { erro.textContent = "Informe o nome do produto."; nome.focus(); return; }
+    const pr = Number(preco.value);
+    if (preco.value === "" || !Number.isFinite(pr) || pr < 0) { erro.textContent = "Informe um preço válido."; preco.focus(); return; }
+    if (!vars.length) { erro.textContent = "Adicione ao menos uma variação (tamanho/cor) com estoque."; return; }
+    for (const v of vars) { const q = Number(v.quantidade); if (!Number.isInteger(q) || q < 0) { erro.textContent = "A quantidade de cada variação deve ser um número inteiro, de 0 para cima."; return; } }
+    botaoSalvar.disabled = true; botaoSalvar.textContent = "Salvando...";
+    try {
+      await rpc("admin_produto_salvar", { p: { id, nome: nome.value, descricao: desc.value, categoria: categoria.value, preco: pr, ativo: ativo.checked, imagens,
+        variacoes: vars.map(v => ({ id: v.id || null, tamanho: v.tamanho, cor: v.cor, quantidade: Number(v.quantidade) })) } });
+      await carregarCatalogo(); fecharJanela(); desenhar(); toast(novo ? "Produto cadastrado." : "Produto atualizado.");
+    } catch (e) { erro.textContent = mensagemErro(e); botaoSalvar.disabled = false; botaoSalvar.textContent = novo ? "Cadastrar produto" : "Salvar alterações"; }
+  } },
+    el("div", { class: "campo-grupo", style: "margin-top:4px" }, el("label", { for: "f-nome" }, "Nome"), nome),
+    el("div", { class: "form-linha dois" },
+      el("div", { class: "campo-grupo" }, el("label", { for: "f-cat" }, "Categoria"), categoria, cats),
+      el("div", { class: "campo-grupo" }, el("label", { for: "f-preco" }, "Preço (R$)"), preco)),
+    el("div", { class: "campo-grupo" }, el("label", { for: "f-desc" }, "Descrição"), desc),
+    el("div", { class: "campo-grupo" }, el("label", null, "Fotos (a primeira é a capa)"), fotosBox),
+    el("div", { class: "campo-grupo" }, el("label", null, "Estoque por tamanho e cor"), varsBox, tams,
+      el("div", { class: "botoes" },
+        el("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: () => { vars.push({ id: null, tamanho: "", cor: "", quantidade: 0 }); desenharVars(); } }, ico("mais", 16), "Adicionar variação")),
+      el("div", { class: "caixa", style: "margin-top:12px" }, el("p", null, "Adicionar grade de tamanhos"),
+        el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center" }, gradeCor, gradeChips,
+          el("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: () => {
+            const cor = gradeCor.value.trim();
+            ["P", "M", "G", "GG", "XG"].filter(t => gradeSel.has(t)).forEach(t => { if (!vars.some(v => v.tamanho === t && v.cor === cor)) vars.push({ id: null, tamanho: t, cor, quantidade: 0 }); });
+            desenharVars();
+          } }, "Adicionar")))),
+    el("label", { class: "check" }, ativo, "Produto ativo (aparece na loja do app)"),
+    erro,
+    el("div", { style: "margin-top:12px;display:flex;flex-direction:column;gap:10px" }, botaoSalvar,
+      novo ? null : el("button", { type: "button", class: "btn btn-perigo btn-bloco", onclick: async () => {
+        if (!confirm("Excluir o produto \"" + prod.nome + "\"?\n\nSe ele já tiver pedidos, será preciso desativar em vez de excluir.")) return;
+        try { await rpc("admin_produto_excluir", { p_id: id }); await carregarCatalogo(); fecharJanela(); desenhar(); toast("Produto excluído."); }
+        catch (e) { erro.textContent = mensagemErro(e); }
+      } }, ico("lixo", 16), "Excluir produto")));
+  desenharFotos(); desenharVars();
+  abrirJanela({ titulo: novo ? "Novo produto" : "Editar produto", subtitulo: novo ? "" : prod.nome, corpo: form, gaveta: true });
+  if (novo) nome.focus();
+}
+
 /* ====== MONTAGEM ====== */
-const MENU = [["painel", "Painel", "painel"], ["clientes", "Clientes", "clientes"], ["carnes", "Carnês", "carnes"], ["cobrancas", "Cobranças", "cobrancas"], ["pix", "Chaves Pix", "pix"]];
-const PAGINAS = { painel: paginaPainel, clientes: paginaClientes, carnes: paginaCarnes, cobrancas: paginaCobrancas, pix: paginaPix };
+const MENU = [["painel", "Painel", "painel"], ["pedidos", "Pedidos", "pedidos"], ["produtos", "Produtos", "produtos"], ["clientes", "Clientes", "clientes"], ["carnes", "Carnês", "carnes"], ["cobrancas", "Cobranças", "cobrancas"], ["pix", "Chaves Pix", "pix"]];
+const MENU_BARRA = ["painel", "pedidos", "produtos", "cobrancas"];
+const PAGINAS = { painel: paginaPainel, pedidos: paginaPedidos, produtos: paginaProdutos, clientes: paginaClientes, carnes: paginaCarnes, cobrancas: paginaCobrancas, pix: paginaPix };
+
+function abrirMais() {
+  const corpo = el("div", { class: "itens" }, MENU.filter(m => !MENU_BARRA.includes(m[0])).map(([id, nome, icone]) =>
+    el("button", { class: "btn btn-ghost btn-bloco", style: "justify-content:flex-start;min-height:52px", onclick: () => ir(id) }, ico(icone, 22), nome)),
+    el("button", { class: "btn btn-ghost btn-bloco", style: "justify-content:flex-start;min-height:52px", onclick: () => { fecharJanela(); sair(); } }, ico("sair", 22), "Sair"));
+  abrirJanela({ titulo: "Menu", corpo });
+}
 
 function ir(destino, ajuste) {
   pagina = destino;
@@ -884,7 +1328,7 @@ function ir(destino, ajuste) {
 }
 
 async function atualizar() {
-  try { await carregarPainel(); if (pagina === "pix") await carregarChaves(); desenhar(); toast("Dados atualizados."); }
+  try { await carregarPainel(); await carregarPedidos(); if (pagina === "pix") await carregarChaves(); if (CAT) await carregarCatalogo(); desenhar(); toast("Dados atualizados."); }
   catch (e) { if (sessaoInvalida(e)) return telaLogin("Sua sessão expirou. Entre novamente."); toast(mensagemErro(e), "erro"); }
 }
 
@@ -892,7 +1336,7 @@ function desenhar() {
   const nAtr = Number(D.kpis.parcelas_atrasadas);
   const itemMenu = ([id, nome, icone], lado) => el("button", { "aria-current": pagina === id ? "page" : null, onclick: () => ir(id) },
     ico(icone, lado ? 20 : 22), nome,
-    id === "cobrancas" && nAtr ? el("span", { class: "badge" }, nAtr) : null);
+    id === "cobrancas" && nAtr ? el("span", { class: "badge" }, nAtr) : id === "pedidos" && pendentes() ? el("span", { class: "badge" }, pendentes()) : null);
   const tituloAtual = MENU.find(m => m[0] === pagina)[1];
   $app.replaceChildren(
     el("aside", { class: "side" },
@@ -905,10 +1349,13 @@ function desenhar() {
         el("img", { class: "marca", src: CFG.LOGO, alt: "ZER01 Moda Masculina" }),
         el("span", { class: "titulo" }, "ZER01 · " + tituloAtual),
         el("div", { class: "topo-acoes" },
+          botaoInstalar("icon-btn", ico("download", 20)),
           el("button", { class: "icon-btn", "aria-label": "Atualizar dados", title: "Atualizar dados", onclick: atualizar }, ico("atualizar", 20)),
           el("button", { class: "icon-btn btn-sair", "aria-label": "Sair", title: "Sair", onclick: sair }, ico("sair", 20))))),
       el("main", { class: "pagina" }, PAGINAS[pagina]())),
-    el("nav", { class: "inferior", "aria-label": "Menu principal" }, MENU.map(m => itemMenu(m, false)))
+    el("nav", { class: "inferior", "aria-label": "Menu principal" },
+      MENU.filter(m => MENU_BARRA.includes(m[0])).map(m => itemMenu(m, false)),
+      el("button", { "aria-current": MENU_BARRA.includes(pagina) ? null : "page", onclick: abrirMais }, ico("menu", 22), "Mais"))
   );
 }
 

@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
 <style>
 /* =====================================================
    IDENTIDADE VISUAL · ZER01 PREMIUM DARK FINTECH
@@ -216,10 +217,107 @@ details.compra[open]>summary{background:var(--card2)}
 .estado .btn{margin-top:22px}
 .estado .btn + .btn{margin-top:10px}
 .campo{width:100%;min-height:50px;margin-top:22px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit}
-.campo::placeholder{color:var(--mut)}
+.campo::placeholder{color:var(--mut);text-transform:none;letter-spacing:normal}
 .campo:focus{outline:none;border-color:var(--red)}
 .estado .btn.apos-campo{margin-top:12px}
 .erro{color:var(--red-tx);font-size:13.5px;margin-top:10px;min-height:1.3em}
+
+
+/* ---------- loja ---------- */
+button.avatar{cursor:pointer;font:inherit;font-weight:700;color:var(--tx);transition:border-color .15s}
+button.avatar:hover{border-color:var(--mut)}
+.valor-grande.medio{font-size:clamp(28px,8vw,36px)}
+.produtos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.produto{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.produto:hover{border-color:#3a424d;transform:translateY(-2px)}
+.produto.esgotado{opacity:.7}
+.produto-img{position:relative;aspect-ratio:4/5;background:var(--card2);display:grid;place-items:center;color:var(--mut);overflow:hidden}
+.produto-img img{width:100%;height:100%;object-fit:cover;display:block}
+.selo{position:absolute;left:8px;top:8px;background:rgba(11,13,16,.85);color:var(--tx);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.produto-info{padding:11px 12px 14px}
+.produto-info h3{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.produto-info .preco{font-size:16px;font-weight:800;margin-top:6px}
+.parc{font-size:12.5px;color:var(--mut);margin-top:2px}
+.barra-carrinho{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:25;padding:0 16px;pointer-events:none}
+.barra-carrinho .btn{max-width:560px;margin:0 auto;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sheet-fundo{position:fixed;inset:0;z-index:70;background:rgba(5,6,8,.74);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{position:relative;width:100%;max-width:560px;max-height:94vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;animation:sobe .25s ease both;padding-bottom:env(safe-area-inset-bottom,0px)}
+@keyframes sobe{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet-x{position:absolute;top:12px;right:12px;z-index:3;background:rgba(11,13,16,.8)}
+.galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--card2);scrollbar-width:none}
+.galeria::-webkit-scrollbar{display:none}
+.galeria img,.galeria .sem-foto{flex:none;width:100%;aspect-ratio:4/5;max-height:56vh;object-fit:cover;scroll-snap-align:center;display:block}
+.sem-foto{display:grid;place-items:center;color:var(--mut)}
+.pontos{display:flex;justify-content:center;gap:6px;margin-top:-22px;position:relative;z-index:2;min-height:8px}
+.pontos i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.pontos i.on{background:#fff}
+.sheet-corpo{padding:18px 20px 22px}
+.sheet-corpo h2{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.sheet-preco{font-size:24px;font-weight:800;margin-top:6px}
+.sheet-desc{color:var(--mut);margin-top:12px;white-space:pre-line}
+.opcoes{margin-top:18px}
+.opcoes h4{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 8px}
+.chips-op{display:flex;flex-wrap:wrap;gap:8px}
+.chip-op{min-width:48px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--tx);font-weight:700;cursor:pointer;transition:border-color .15s}
+.chip-op[aria-pressed="true"]{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card2))}
+.chip-op:disabled{opacity:.35;cursor:default}
+.chip-op.indisp{text-decoration:line-through}
+.qtd-linha{display:flex;align-items:center;gap:14px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card2);overflow:hidden}
+.stepper button{width:44px;height:44px;background:none;border:0;color:var(--tx);font-size:20px;font-weight:700;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper span{min-width:36px;text-align:center;font-weight:800}
+.restam{color:var(--warn);font-weight:700;font-size:13.5px}
+.aviso-op{color:var(--mut);font-size:13.5px;margin-top:12px}
+.sheet-corpo>.opcoes+.btn,.sheet-corpo .btn-bloco{margin-top:20px}
+.item-carrinho{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.ic-img{flex:none;width:72px;height:90px;border-radius:12px;overflow:hidden;background:var(--card2);display:grid;place-items:center;color:var(--mut)}
+.ic-img img{width:100%;height:100%;object-fit:cover}
+.ic-info{flex:1;min-width:0}
+.ic-info h3{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+.ic-info p{font-size:12.5px;color:var(--mut);margin-top:2px}
+.ic-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.item-carrinho .stepper button{width:38px;height:38px}
+.resumo-compra .lin{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0}
+.resumo-compra .lin span{color:var(--mut)}
+.campo-grupo{margin-top:18px}
+.campo-grupo>label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:8px}
+.campo-grupo .campo{margin-top:0}
+.dica{font-size:12.5px;color:var(--mut);margin-top:8px}
+.opcoes-entrega{display:grid;gap:10px}
+.opcao{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card2);cursor:pointer}
+.opcao:has(input:checked){border-color:var(--red)}
+.opcao input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.opcao strong{display:block;font-size:14.5px}
+.opcao span{font-size:12.5px;color:var(--mut)}
+.ok-icone{width:68px;height:68px;border-radius:50%;margin:6px auto 0;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.aviso-flutuante{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px;box-shadow:var(--sombra);animation:entra .22s ease both}
+@media (min-width:880px){
+  .produtos{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .barra-carrinho{bottom:24px}
+  .aviso-flutuante{bottom:90px}
+  .sheet-fundo{align-items:center;padding:24px}
+  .sheet{border-radius:24px;max-width:480px}
+  .opcoes-entrega{grid-template-columns:1fr 1fr}
+}
+
+
+/* ---------- cartão virtual ---------- */
+.cartao-virtual{position:relative;aspect-ratio:1.586;width:100%;border-radius:22px;padding:20px 22px;background:linear-gradient(135deg,#1d232b 0%,#12161b 58%,#2a1317 100%);border:1px solid #333b46;box-shadow:var(--sombra);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cartao-virtual::after{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--red) 26%,transparent),transparent 70%);pointer-events:none}
+.cartao-virtual.inativo{filter:grayscale(.7);opacity:.85}
+.cv-topo{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.cv-topo img{height:30px;width:auto}
+.cv-topo span{font-size:11px;letter-spacing:.22em;font-weight:800;color:var(--mut)}
+.cv-codigo{font:700 clamp(15px,4.6vw,20px)/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;position:relative;z-index:1}
+.cv-rodape{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px;position:relative;z-index:1}
+.cv-nome{font-size:13.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+.cv-desde{position:absolute;left:22px;bottom:-0px;display:none}
+.barcode-box{background:#fff;border-radius:14px;padding:16px 18px}
+.barcode{color:#222;font-size:13px;text-align:center}
+.barra-limite{height:8px;border-radius:999px;background:var(--card2);margin-top:14px;overflow:hidden}
+.barra-limite i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ok),var(--warn))}
 
 /* ---------- carregamento ---------- */
 .esqueleto{max-width:1040px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
@@ -302,7 +400,13 @@ const ICONES = {
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   pin: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   alert: '<path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17.2v.1"/>',
-  download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>'
+  download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
+  cartao: '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',
+  loja: '<path d="M4 9.5 5.6 4.5h12.8L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/>',
+  carrinho: '<path d="M3 4h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
+  lixo: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+  fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  imagem: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>'
 };
 function ico(nome, tam) {
   const s = el("span", { class: "ico" });
@@ -441,7 +545,7 @@ function telaInicio(s) {
     ? el("div", { class: "lista" }, s.abertas.slice(0, 3).map(cartaoParcela))
     : el("div", { class: "vazio" }, "Nenhuma parcela em aberto."));
   if (s.pagamentos.length) {
-    dir.push(secao("Últimos pagamentos", "Histórico", () => irPara("pagamentos")));
+    dir.push(secao("Últimos pagamentos", "Histórico", () => irPara("apagar", "pagamentos")));
     dir.push(el("div", { class: "lista" }, s.pagamentos.slice(0, 3).map(g => itemPagamento(s, g))));
   }
 
@@ -458,24 +562,26 @@ function rodapeAtualizar(s) {
   return el("div", { class: "rodape", style: "margin-top:22px" },
     el("span", null, "Atualizado em " + dataCompleta(s.hoje)),
     el("button", { onclick: carregar }, "Atualizar"),
+    el("button", { onclick: () => irPara("contato") }, "Contato"),
     podeInstalar() ? el("button", { onclick: instalar }, "Instalar no celular") : null);
 }
 
 function telaParcelas(s) {
-  const listas = { abertas: s.abertas, atrasadas: s.atrasadas, pagas: s.pagas };
-  const vazios = { abertas: "Nenhuma parcela em aberto. Tudo em dia!", atrasadas: "Nenhuma parcela em atraso.", pagas: "Nenhuma parcela paga ainda." };
+  const listas = { abertas: s.abertas, atrasadas: s.atrasadas, pagas: s.pagas, pagamentos: s.pagamentos };
+  const vazios = { abertas: "Nenhuma parcela em aberto. Tudo em dia!", atrasadas: "Nenhuma parcela em atraso.", pagas: "Nenhuma parcela paga ainda.", pagamentos: "Nenhum pagamento registrado ainda." };
   const itens = listas[filtro];
   return [
     el("div", { class: "saudacao" }, el("h1", null, "Parcelas"), el("p", null, "Veja o que está em aberto e pague pelo Pix.")),
-    el("div", { class: "filtros", style: "margin-top:16px" }, [["abertas", "Em aberto"], ["atrasadas", "Atrasadas"], ["pagas", "Pagas"]].map(([id, nome]) =>
+    el("div", { class: "filtros", style: "margin-top:16px" }, [["abertas", "Em aberto"], ["atrasadas", "Atrasadas"], ["pagas", "Pagas"], ["pagamentos", "Pagamentos"]].map(([id, nome]) =>
       el("button", { class: "filtro", "aria-pressed": String(filtro === id), onclick: () => { filtro = id; desenhar(); } }, nome, el("b", null, listas[id].length)))),
-    el("div", { class: "lista grade", style: "margin-top:14px" }, itens.length ? itens.map(cartaoParcela) : el("div", { class: "vazio" }, vazios[filtro]))
+    el("div", { class: "lista grade", style: "margin-top:14px" }, itens.length ? itens.map(i => filtro === "pagamentos" ? itemPagamento(s, i) : cartaoParcela(i)) : el("div", { class: "vazio" }, vazios[filtro]))
   ];
 }
 
 function telaCompras(s) {
   const cab = el("div", { class: "saudacao" }, el("h1", null, "Compras"), el("p", null, "Toque em uma compra para ver os detalhes."));
-  if (!s.compras.length) return [cab, el("div", { class: "vazio", style: "margin-top:16px" }, "Nenhuma compra registrada.")];
+  const pedidos = secaoPedidos();
+  if (!s.compras.length) return [cab, ...pedidos, el("div", { class: "vazio", style: "margin-top:16px" }, "Nenhuma compra registrada.")];
   const itens = s.compras.map(v => {
     const ps = s.parcelas.filter(p => p.venda_id === v.id).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
     const aberto = ps.reduce((t, p) => t + p.restante, 0);
@@ -505,7 +611,7 @@ function telaCompras(s) {
           ps.length ? chip(quitada ? "Quitada" : "Faltam " + brl(aberto), quitada ? "ok" : atrasada ? "red" : "") : null)),
       corpo);
   });
-  return [cab, el("div", { class: "lista grade", style: "margin-top:16px" }, itens)];
+  return [cab, ...pedidos, el("div", { class: "lista grade", style: "margin-top:16px" }, itens)];
 }
 
 function telaHistorico(s) {
@@ -600,7 +706,10 @@ function fecharPagamento() {
   else { pagando = null; desenhar(); }
 }
 
-window.addEventListener("popstate", () => { if (pagando) { pagando = null; if (estado) desenhar(); } });
+window.addEventListener("popstate", () => {
+  if (produtoAberto) { removerSheet(); return; }
+  if (pagando || lojaTela) { pagando = null; lojaTela = null; if (estado) desenhar(); }
+});
 
 async function copiarTexto(texto, botao) {
   try { await navigator.clipboard.writeText(texto); }
@@ -732,14 +841,466 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 
+/* ====== LOJA: CATÁLOGO, CARRINHO E PEDIDOS ====== */
+let LOJA = null, lojaCarregando = false, lojaErro = "", lojaTela = null, produtoAberto = null, pedidoFeito = null, sheetEl = null;
+const lojaFiltro = { busca: "", categoria: "" };
+let carrinho = [], carrinhoAjustado = false;
+const checkout = { parcelas: 1, entrega: "retirada", endereco: "", pin: "", pin2: "", erro: "" };
+const chaveCarrinho = () => "zer01_carrinho_v1_" + String(codigoAtual).slice(0, 12);
+
+async function rpcPortal(nome, args) {
+  const r = await fetch(CFG.SUPABASE_URL + "/rest/v1/rpc/" + nome, {
+    method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY }, body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+function lerCarrinho() {
+  try { const c = JSON.parse(localStorage.getItem(chaveCarrinho()) || "[]"); carrinho = Array.isArray(c) ? c.filter(i => i && i.variacao_id && i.qtd > 0) : []; }
+  catch (e) { carrinho = []; }
+}
+function salvarCarrinho() { try { localStorage.setItem(chaveCarrinho(), JSON.stringify(carrinho)); } catch (e) {} }
+const totalCarrinho = () => Math.round(carrinho.reduce((t, i) => t + i.preco * i.qtd, 0) * 100) / 100;
+const qtdCarrinho = () => carrinho.reduce((t, i) => t + i.qtd, 0);
+
+/* Confere o carrinho com o estoque e os preços atuais da loja. */
+function reconciliarCarrinho() {
+  const mapa = new Map();
+  LOJA.produtos.forEach(p => p.variacoes.forEach(v => mapa.set(v.id, { p, v })));
+  let mudou = false;
+  carrinho = carrinho.filter(i => {
+    const achou = mapa.get(i.variacao_id);
+    if (!achou) { mudou = true; return false; }
+    const { p, v } = achou, preco = Number(p.preco), qtd = Math.min(i.qtd, v.quantidade, 10);
+    if (preco !== i.preco || qtd !== i.qtd) mudou = true;
+    Object.assign(i, { nome: p.nome, tamanho: v.tamanho, cor: v.cor, preco, qtd, max: Math.min(v.quantidade, 10), imagem: p.imagens[0] || "" });
+    return true;
+  });
+  if (mudou) carrinhoAjustado = true;
+  salvarCarrinho();
+}
+
+async function carregarLoja() {
+  if (lojaCarregando) return;
+  lojaCarregando = true; lojaErro = "";
+  try {
+    LOJA = await rpcPortal("portal_loja", { p_codigo: codigoAtual });
+    if (!LOJA) lojaErro = "Link inválido ou desativado.";
+    else { lerCarrinho(); reconciliarCarrinho(); }
+  } catch (e) { lojaErro = "Não foi possível carregar a loja. Verifique sua conexão."; }
+  lojaCarregando = false;
+  if (estado && !pagando) desenhar();
+}
+
+function aviso(msg) {
+  const t = el("div", { class: "aviso-flutuante", role: "status" }, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+const ORDEM_TAM = ["PP", "P", "M", "G", "GG", "XG", "XGG"];
+const ordenarTam = (a, b) => { const x = ORDEM_TAM.indexOf(a), y = ORDEM_TAM.indexOf(b); if (x >= 0 && y >= 0) return x - y; if (x >= 0) return -1; if (y >= 0) return 1; return a.localeCompare(b, "pt-BR", { numeric: true }); };
+const descVar = i => [i.tamanho, i.cor].filter(Boolean).join(" · ");
+/* Máximo de parcelas permitido para um valor, segundo as faixas definidas pela loja. */
+function maxParcelasPara(valor) {
+  let m = 1;
+  for (const f of (LOJA && LOJA.parcelamento) || []) if (valor + 0.005 >= Number(f.minimo)) m = Number(f.max);
+  return m;
+}
+function proximaFaixa(valor) {
+  const f = ((LOJA && LOJA.parcelamento) || []).find(x => Number(x.minimo) > valor + 0.005 && Number(x.max) > maxParcelasPara(valor));
+  return f ? { minimo: Number(f.minimo), max: Number(f.max) } : null;
+}
+
+/* ---------- aba Loja ---------- */
+function cartaoProduto(p) {
+  const esgotado = !p.variacoes.length;
+  const max = maxParcelasPara(Number(p.preco));
+  const abrir = () => abrirProduto(p.id);
+  return el("article", { class: "produto" + (esgotado ? " esgotado" : ""), tabindex: "0", role: "button", "aria-label": p.nome + ", " + brl(p.preco), onclick: abrir, onkeydown: ev => { if (ev.key === "Enter") abrir(); } },
+    el("div", { class: "produto-img" }, p.imagens[0] ? el("img", { src: p.imagens[0], alt: p.nome, loading: "lazy" }) : ico("imagem", 34), esgotado ? el("span", { class: "selo" }, "Esgotado") : null),
+    el("div", { class: "produto-info" }, el("h3", null, p.nome), el("p", { class: "preco" }, brl(p.preco)),
+      max > 1 ? el("p", { class: "parc" }, "ou até " + max + "x de " + brl(Number(p.preco) / max)) : null));
+}
+function filtrarProdutos() {
+  const t = String(lojaFiltro.busca).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return LOJA.produtos.filter(p => (!lojaFiltro.categoria || p.categoria === lojaFiltro.categoria) &&
+    (!t || (p.nome + " " + (p.categoria || "")).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(t)));
+}
+function gradeProdutos() {
+  const lista = filtrarProdutos();
+  return el("div", { id: "grade-loja" }, lista.length ? el("div", { class: "produtos" }, lista.map(cartaoProduto))
+    : el("div", { class: "vazio" }, LOJA.produtos.length ? "Nenhum produto encontrado." : "A loja ainda não tem produtos no app. Volte em breve!"));
+}
+
+function telaLoja(s) {
+  const cab = el("div", { class: "saudacao" }, el("h1", null, "Loja"), el("p", null, "Compre pelo app com o limite do seu cartão da loja."));
+  if (!LOJA) {
+    if (!lojaCarregando && !lojaErro) carregarLoja();
+    return [cab, lojaErro
+      ? el("div", { class: "vazio", style: "margin-top:16px" }, lojaErro, el("div", { style: "margin-top:12px" }, el("button", { class: "btn btn-ghost btn-sm", onclick: () => { lojaErro = ""; carregarLoja(); desenhar(); } }, "Tentar de novo")))
+      : el("div", { style: "margin-top:16px;display:flex;flex-direction:column;gap:12px" }, el("div", { class: "sk", style: "height:110px" }), el("div", { class: "sk", style: "height:220px" }))];
+  }
+  const c = LOJA.credito;
+  const banner = c.elegivel
+    ? el("section", { class: "card hero" },
+        el("p", { class: "rotulo" }, el("i", { class: "barra" }), "Limite disponível para compras"),
+        el("p", { class: "valor-grande medio" }, brl(c.disponivel)),
+        el("p", { class: "sub" }, "Cartão da loja · limite " + brl(c.aprovado) + " · em aberto " + brl(c.em_aberto) + (Number(c.reservado) > 0 ? " · pedidos pendentes " + brl(c.reservado) : "")),
+        el("button", { class: "btn btn-ghost btn-sm", style: "margin-top:14px", onclick: () => irPara("cartao") }, ico("cartao", 16), "Ver meu cartão"))
+    : el("section", { class: "alerta" }, ico("alert", 22), el("div", null, el("h3", null, "Compras indisponíveis no momento"), el("p", null, c.motivo)),
+        CFG.WHATSAPP ? el("a", { class: "btn btn-primary btn-sm", href: msgWhats("Olá! Quero liberar minhas compras pelo app da ZER01."), rel: "noopener" }, "Falar com a loja") : null);
+  const cats = [...new Set(LOJA.produtos.map(p => p.categoria).filter(Boolean))];
+  const busca = el("input", { class: "campo", type: "search", placeholder: "Buscar produto", "aria-label": "Buscar produto", value: lojaFiltro.busca, autocomplete: "off", style: "margin-top:0" });
+  busca.addEventListener("input", () => { lojaFiltro.busca = busca.value; const g = document.getElementById("grade-loja"); if (g) g.replaceWith(gradeProdutos()); });
+  const partes = [cab, el("div", { class: "col", style: "margin-top:16px" }, banner,
+    busca,
+    cats.length ? el("div", { class: "filtros" }, [["", "Tudo"], ...cats.map(x => [x, x])].map(([v, nome]) =>
+      el("button", { class: "filtro", "aria-pressed": String(lojaFiltro.categoria === v), onclick: () => { lojaFiltro.categoria = v; desenhar(); } }, nome))) : null,
+    gradeProdutos())];
+  if (carrinho.length) partes.push(el("div", { class: "barra-carrinho" },
+    el("button", { class: "btn btn-primary btn-bloco", onclick: abrirCarrinho }, ico("carrinho", 20), "Ver carrinho · " + qtdCarrinho() + (qtdCarrinho() === 1 ? " item" : " itens") + " · " + brl(totalCarrinho()))));
+  return partes;
+}
+
+/* ---------- ficha do produto ---------- */
+function removerSheet() {
+  produtoAberto = null;
+  if (sheetEl) { sheetEl.remove(); sheetEl = null; }
+  document.body.style.overflow = "";
+}
+function fecharProduto() {
+  if (!produtoAberto) return;
+  if (history.state && history.state.sheet) history.back(); else removerSheet();
+}
+function abrirProduto(id) {
+  const p = LOJA.produtos.find(x => x.id === id);
+  if (!p) return;
+  produtoAberto = id;
+  try { history.pushState({ sheet: true }, ""); } catch (e) {}
+  const cores = [...new Set(p.variacoes.map(v => v.cor).filter(Boolean))];
+  const tams = [...new Set(p.variacoes.map(v => v.tamanho).filter(Boolean))].sort(ordenarTam);
+  const sel = { cor: cores.length === 1 ? cores[0] : null, tam: tams.length === 1 && !cores.length ? tams[0] : null, qtd: 1 };
+  const achar = () => p.variacoes.find(v => (!cores.length || v.cor === sel.cor) && (!tams.length || v.tamanho === sel.tam));
+  const dinamico = el("div");
+  const jaNoCarrinho = v => (carrinho.find(i => i.variacao_id === v.id) || { qtd: 0 }).qtd;
+
+  const pintar = () => {
+    const v = achar();
+    const limite = v ? Math.max(Math.min(v.quantidade, 10) - jaNoCarrinho(v), 0) : 0;
+    if (sel.qtd > limite) sel.qtd = Math.max(limite, 1);
+    const partes = [];
+    if (cores.length) partes.push(el("div", { class: "opcoes" }, el("h4", null, "Cor"), el("div", { class: "chips-op" }, cores.map(c =>
+      el("button", { type: "button", class: "chip-op", "aria-pressed": String(sel.cor === c), onclick: () => { sel.cor = c; if (tams.length && !p.variacoes.some(x => x.cor === c && x.tamanho === sel.tam)) sel.tam = null; sel.qtd = 1; pintar(); } }, c)))));
+    if (tams.length) partes.push(el("div", { class: "opcoes" }, el("h4", null, "Tamanho"), el("div", { class: "chips-op" }, tams.map(t => {
+      const existe = p.variacoes.some(x => (!cores.length || x.cor === sel.cor) && x.tamanho === t);
+      return el("button", { type: "button", class: "chip-op" + (existe ? "" : " indisp"), disabled: !existe || (cores.length > 0 && !sel.cor), "aria-pressed": String(sel.tam === t), onclick: () => { sel.tam = t; sel.qtd = 1; pintar(); } }, t);
+    }))));
+    if (v) {
+      partes.push(el("div", { class: "opcoes" }, el("h4", null, "Quantidade"), el("div", { class: "qtd-linha" },
+        el("div", { class: "stepper" },
+          el("button", { type: "button", "aria-label": "Diminuir", disabled: sel.qtd <= 1, onclick: () => { sel.qtd--; pintar(); } }, "−"),
+          el("span", { "aria-live": "polite" }, String(sel.qtd)),
+          el("button", { type: "button", "aria-label": "Aumentar", disabled: sel.qtd >= limite, onclick: () => { sel.qtd++; pintar(); } }, "+")),
+        v.quantidade <= 3 ? el("span", { class: "restam" }, v.quantidade === 1 ? "Última unidade!" : "Restam " + v.quantidade) : null)));
+      if (limite === 0) partes.push(el("p", { class: "aviso-op" }, "Você já tem a quantidade máxima disponível no carrinho."));
+    }
+    const podeComprar = LOJA.credito.elegivel;
+    const botao = el("button", { class: "btn btn-primary btn-bloco", disabled: !v || limite === 0 || !podeComprar, onclick: () => {
+      adicionarAoCarrinho(p, v, sel.qtd); fecharProduto(); aviso("Adicionado ao carrinho"); if (estado && !pagando && !lojaTela) desenhar();
+    } }, ico("carrinho", 20), v ? "Adicionar · " + brl(Number(p.preco) * sel.qtd) : "Escolha " + (cores.length && !sel.cor ? "a cor" : "o tamanho"));
+    partes.push(botao);
+    if (!podeComprar) partes.push(el("p", { class: "aviso-op" }, LOJA.credito.motivo));
+    dinamico.replaceChildren(...partes);
+  };
+
+  const imgs = p.imagens.length ? p.imagens : [];
+  const galeria = el("div", { class: "galeria", tabindex: "0", "aria-label": "Fotos de " + p.nome }, imgs.length ? imgs.map((u, i) => el("img", { src: u, alt: p.nome + " — foto " + (i + 1), loading: i ? "lazy" : "eager" })) : el("div", { class: "sem-foto" }, ico("imagem", 48)));
+  const pontos = el("div", { class: "pontos" }, imgs.length > 1 ? imgs.map((_, i) => el("i", { class: i === 0 ? "on" : "" })) : []);
+  galeria.addEventListener("scroll", () => { const i = Math.round(galeria.scrollLeft / galeria.clientWidth); Array.from(pontos.children).forEach((d, k) => d.classList.toggle("on", k === i)); });
+
+  const fundo = el("div", { class: "sheet-fundo", onclick: ev => { if (ev.target === fundo) fecharProduto(); } },
+    el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": p.nome, tabindex: "-1" },
+      el("button", { class: "icon-btn sheet-x", "aria-label": "Fechar", onclick: fecharProduto }, ico("fechar", 20)),
+      galeria, pontos,
+      el("div", { class: "sheet-corpo" },
+        el("h2", null, p.nome),
+        el("p", { class: "sheet-preco" }, brl(p.preco)),
+        maxParcelasPara(Number(p.preco)) > 1 ? el("p", { class: "parc" }, "ou até " + maxParcelasPara(Number(p.preco)) + "x de " + brl(Number(p.preco) / maxParcelasPara(Number(p.preco))) + " no cartão da loja") : null,
+        p.descricao ? el("p", { class: "sheet-desc" }, p.descricao) : null,
+        dinamico)));
+  sheetEl = fundo;
+  document.body.append(fundo);
+  document.body.style.overflow = "hidden";
+  pintar();
+  fundo.querySelector(".sheet").focus();
+}
+
+function adicionarAoCarrinho(p, v, qtd) {
+  const ex = carrinho.find(i => i.variacao_id === v.id);
+  const max = Math.min(v.quantidade, 10);
+  if (ex) { ex.qtd = Math.min(ex.qtd + qtd, max); ex.max = max; }
+  else carrinho.push({ variacao_id: v.id, produto_id: p.id, nome: p.nome, tamanho: v.tamanho, cor: v.cor, preco: Number(p.preco), qtd: Math.min(qtd, max), max, imagem: p.imagens[0] || "" });
+  salvarCarrinho();
+}
+
+/* ---------- carrinho e finalização ---------- */
+function abrirCarrinho() {
+  lojaTela = "carrinho";
+  if (!checkout.endereco && LOJA && LOJA.cliente && LOJA.cliente.endereco) checkout.endereco = LOJA.cliente.endereco;
+  checkout.erro = "";
+  try { history.pushState({ sobre: true }, ""); } catch (e) {}
+  desenhar();
+  window.scrollTo(0, 0);
+}
+function fecharCarrinho() {
+  if (history.state && history.state.sobre) history.back();
+  else { lojaTela = null; desenhar(); }
+}
+
+function telaCarrinho(s) {
+  const topo = el("div", { class: "pay-top" },
+    el("button", { class: "icon-btn", "aria-label": "Voltar", onclick: fecharCarrinho }, ico("back", 22)),
+    el("div", null, el("h1", null, "Carrinho"), el("p", null, "Pagamento com o limite do cartão da loja")));
+  if (!carrinho.length) return [topo, el("div", { class: "vazio", style: "margin-top:16px" }, "Seu carrinho está vazio.",
+    el("div", { style: "margin-top:12px" }, el("button", { class: "btn btn-primary btn-sm", onclick: fecharCarrinho }, "Ver produtos")))];
+
+  const total = totalCarrinho();
+  const c = LOJA.credito;
+  const disp = Number(c.disponivel);
+  const falta = Math.round((total - disp) * 100) / 100;
+  const acima = c.elegivel && total > disp + 0.005;
+  const bloqueado = !c.elegivel || acima;
+
+  const itens = carrinho.map(i => el("article", { class: "item-carrinho" },
+    el("div", { class: "ic-img" }, i.imagem ? el("img", { src: i.imagem, alt: i.nome }) : ico("imagem", 24)),
+    el("div", { class: "ic-info" },
+      el("h3", null, i.nome), descVar(i) ? el("p", null, descVar(i)) : null,
+      el("div", { class: "ic-linha" },
+        el("div", { class: "stepper" },
+          el("button", { type: "button", "aria-label": "Diminuir", disabled: i.qtd <= 1, onclick: () => { i.qtd--; salvarCarrinho(); desenhar(); } }, "−"),
+          el("span", null, String(i.qtd)),
+          el("button", { type: "button", "aria-label": "Aumentar", disabled: i.qtd >= (i.max || 10), onclick: () => { i.qtd++; salvarCarrinho(); desenhar(); } }, "+")),
+        el("strong", null, brl(i.preco * i.qtd)))),
+    el("button", { class: "icon-btn", "aria-label": "Remover " + i.nome, onclick: () => { carrinho = carrinho.filter(x => x !== i); salvarCarrinho(); desenhar(); } }, ico("lixo", 18))));
+
+  const resumo = el("section", { class: "card resumo-compra" },
+    el("div", { class: "lin" }, el("span", null, "Total do pedido"), el("strong", { style: "font-size:22px" }, brl(total))),
+    c.elegivel ? el("div", { class: "lin" }, el("span", null, "Limite disponível"), el("strong", { style: "color:" + (acima ? "var(--red-tx)" : "var(--ok)") }, brl(disp))) : null,
+    acima ? el("div", { class: "aviso-atraso" }, ico("alert", 18), "Faltam " + brl(falta) + " de limite. Remova itens ou diminua as quantidades.") : null,
+    !c.elegivel ? el("div", { class: "aviso-atraso" }, ico("alert", 18), c.motivo) : null);
+
+  const max = maxParcelasPara(total);
+  if (checkout.parcelas > max) checkout.parcelas = max;
+  const faixa = proximaFaixa(total);
+  const selParc = el("select", { class: "campo", id: "ck-parc", "aria-label": "Parcelas", onchange: ev => { checkout.parcelas = Number(ev.target.value); } },
+    Array.from({ length: max }, (_, k) => k + 1).map(n => el("option", { value: String(n) }, n + "x de " + brl(Math.round(total / n * 100) / 100) + (n === 1 ? " (à vista no cartão)" : ""))));
+  selParc.value = String(checkout.parcelas);
+
+  const endereco = el("textarea", { class: "campo", id: "ck-end", rows: "3", maxlength: "300", placeholder: "Rua, número, bairro e ponto de referência", style: "padding:12px;min-height:84px", oninput: ev => { checkout.endereco = ev.target.value; } });
+  endereco.value = checkout.endereco;
+  const boxEnd = el("div", { class: "campo-grupo", hidden: checkout.entrega !== "entrega" }, el("label", { for: "ck-end" }, "Endereço de entrega"), endereco);
+  const opcao = (valor, titulo, texto) => el("label", { class: "opcao" }, el("input", { type: "radio", name: "entrega", value: valor, checked: checkout.entrega === valor, onchange: () => { checkout.entrega = valor; boxEnd.hidden = valor !== "entrega"; } }), el("div", null, el("strong", null, titulo), el("span", null, texto)));
+
+  const temPin = !!(LOJA.cliente && LOJA.cliente.tem_pin);
+  const campoPin = (id, placeholder, chave, auto) => {
+    const inp = el("input", { class: "campo", id, type: "password", inputmode: "numeric", pattern: "[0-9]*", maxlength: "6", autocomplete: auto, placeholder, "aria-label": placeholder,
+      style: "letter-spacing:.3em", oninput: ev => { ev.target.value = ev.target.value.replace(/\D/g, ""); checkout[chave] = ev.target.value; } });
+    inp.value = checkout[chave];
+    return inp;
+  };
+  const pin = campoPin("ck-pin", temPin ? "Seu PIN" : "Crie um PIN (4 a 6 números)", "pin", temPin ? "current-password" : "new-password");
+  const pin2 = temPin ? null : campoPin("ck-pin2", "Repita o PIN", "pin2", "new-password");
+  const erro = el("p", { class: "erro", role: "alert" }, checkout.erro || "");
+  const botao = el("button", { class: "btn btn-primary btn-bloco", disabled: bloqueado, onclick: () => enviarPedido(botao, erro) }, ico("check", 20), "Enviar pedido · " + brl(total));
+
+  return [topo,
+    carrinhoAjustado ? el("div", { class: "aviso-atraso", style: "margin-top:14px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 35%,transparent)" }, ico("alert", 18), "Atualizamos seu carrinho: alguns itens mudaram de preço ou de disponibilidade.") : null,
+    el("div", { class: "grid-2", style: "margin-top:16px" },
+      el("div", { class: "col" }, el("div", { class: "lista" }, itens), resumo),
+      el("div", { class: "col" },
+        el("section", { class: "card" },
+          el("div", { class: "campo-grupo", style: "margin-top:0" }, el("label", { for: "ck-parc" }, "Parcelamento (no cartão da loja)"), selParc),
+          el("p", { class: "dica" }, "A primeira parcela vence 30 dias depois da aprovação do pedido." + (faixa ? " Em compras a partir de " + brl(faixa.minimo) + " você parcela em até " + faixa.max + "x." : "")),
+          el("div", { class: "campo-grupo" }, el("label", null, "Como você quer receber?"),
+            el("div", { class: "opcoes-entrega" }, opcao("retirada", "Retirar na loja", "Sem custo"), opcao("entrega", "Receber em casa", "Entrega por motoboy"))),
+          boxEnd,
+          el("div", { class: "campo-grupo" }, el("label", { for: "ck-pin" }, temPin ? "Confirme com o seu PIN de compra" : "Crie o seu PIN de compra"), pin,
+            pin2 ? el("div", { style: "margin-top:10px" }, pin2) : null,
+            el("p", { class: "dica" }, temPin ? "Esqueceu o PIN? Fale com a loja para redefinir." : "Você vai usar este PIN para confirmar as próximas compras. Guarde-o com cuidado.")),
+          erro,
+          el("div", { style: "margin-top:14px" }, botao),
+          el("p", { class: "dica", style: "margin-top:12px" }, "O pedido passa pela aprovação da loja. Só depois disso vira uma compra no seu cartão."))))];
+}
+
+async function enviarPedido(botao, erro) {
+  erro.textContent = ""; checkout.erro = "";
+  if (checkout.entrega === "entrega" && checkout.endereco.trim().length < 8) { erro.textContent = "Informe o endereço de entrega."; return; }
+  const temPin = !!(LOJA && LOJA.cliente && LOJA.cliente.tem_pin);
+  if (!/^[0-9]{4,6}$/.test(checkout.pin)) { erro.textContent = temPin ? "Digite o seu PIN de compra." : "Crie um PIN com 4 a 6 números."; document.getElementById("ck-pin").focus(); return; }
+  if (!temPin && checkout.pin !== checkout.pin2) { erro.textContent = "Os PINs não conferem."; document.getElementById("ck-pin2").focus(); return; }
+  botao.disabled = true; botao.replaceChildren("Enviando...");
+  try {
+    const r = await rpcPortal("portal_criar_pedido", {
+      p_codigo: codigoAtual, p_itens: carrinho.map(i => ({ variacao_id: i.variacao_id, quantidade: i.qtd })), p_parcelas: checkout.parcelas,
+      p_entrega_tipo: checkout.entrega, p_endereco: checkout.entrega === "entrega" ? checkout.endereco : null, p_pin: checkout.pin, p_obs: null });
+    if (!r || !r.ok) {
+      const msg = (r && r.erro) || "Não foi possível enviar o pedido.";
+      if (/estoque|dispon[ií]vel\. Atualize|n[aã]o est[aá] mais/i.test(msg)) {
+        checkout.erro = msg;
+        try { LOJA = await rpcPortal("portal_loja", { p_codigo: codigoAtual }); if (LOJA) { reconciliarCarrinho(); carrinhoAjustado = true; } } catch (_) {}
+        desenhar(); return;
+      }
+      erro.textContent = msg; botao.disabled = false; botao.replaceChildren(ico("check", 20), "Enviar pedido · " + brl(totalCarrinho())); return;
+    }
+    pedidoFeito = r; carrinho = []; carrinhoAjustado = false; salvarCarrinho();
+    checkout.pin = ""; checkout.pin2 = ""; lojaTela = "ok"; LOJA = null; carregarLoja();
+    desenhar(); window.scrollTo(0, 0);
+  } catch (e) {
+    erro.textContent = "Não foi possível enviar agora. Verifique a conexão e tente de novo.";
+    botao.disabled = false; botao.replaceChildren(ico("check", 20), "Enviar pedido · " + brl(totalCarrinho()));
+  }
+}
+
+function telaPedidoOk(s) {
+  const r = pedidoFeito || {};
+  const msg = "Olá! Fiz o pedido #" + r.numero + " pelo app (" + brl(r.total) + "). Pode analisar?";
+  return [el("div", { class: "card ok-pedido", style: "margin-top:24px;text-align:center" },
+    el("div", { class: "ok-icone" }, ico("check", 34)),
+    el("h1", { style: "font-size:24px;font-weight:800;margin-top:14px" }, "Pedido enviado!"),
+    el("p", { style: "color:var(--mut);margin-top:8px" }, "Pedido #" + r.numero + " · " + brl(r.total)),
+    el("p", { style: "margin-top:14px" }, "A loja vai analisar e avisar você. Quando for aprovado, a compra aparece nas suas parcelas."),
+    el("div", { style: "display:flex;flex-direction:column;gap:10px;margin-top:20px" },
+      CFG.WHATSAPP ? el("a", { class: "btn btn-primary btn-bloco", href: msgWhats(msg), rel: "noopener" }, ico("whatsapp", 20), "Avisar a loja pelo WhatsApp") : null,
+      el("button", { class: "btn btn-ghost btn-bloco", onclick: () => { lojaTela = null; aba = "compras"; desenhar(); window.scrollTo(0, 0); } }, "Ver meus pedidos"),
+      el("button", { class: "btn btn-ghost btn-bloco", onclick: fecharCarrinho }, "Voltar à loja")))];
+}
+
+/* ---------- pedidos pelo app (na aba Compras) ---------- */
+const STATUS_PEDIDO = { pendente: ["Aguardando a loja", "warn"], aprovado: ["Aprovado", "ok"], recusado: ["Recusado", "red"], cancelado: ["Cancelado", ""] };
+async function cancelarPedido(o) {
+  if (!confirm("Cancelar o pedido #" + o.numero + "?")) return;
+  try {
+    const r = await rpcPortal("portal_cancelar_pedido", { p_codigo: codigoAtual, p_pedido_id: o.id });
+    if (!r || !r.ok) { alert((r && r.erro) || "Não foi possível cancelar."); }
+    else aviso("Pedido cancelado.");
+    LOJA = null; await carregarLoja();
+  } catch (e) { alert("Não foi possível cancelar agora. Tente de novo."); }
+}
+function secaoPedidos() {
+  if (!LOJA || !LOJA.pedidos || !LOJA.pedidos.length) return [];
+  const cartoes = LOJA.pedidos.map(o => {
+    const [rot, tom] = STATUS_PEDIDO[o.status] || ["", ""];
+    const total = Number(o.total);
+    const corpo = el("div", { class: "corpo" },
+      el("h4", null, "Itens"), el("table", null, o.itens.map(i => el("tr", null, el("td", null, i.quantidade + "× " + i.nome + (descVar(i) ? " (" + descVar(i) + ")" : "")), el("td", null, brl(Number(i.preco_unit) * i.quantidade))))),
+      el("h4", null, "Pedido"), el("table", null,
+        el("tr", null, el("td", null, "Total"), el("td", null, brl(total))),
+        el("tr", null, el("td", null, "Parcelamento"), el("td", null, o.parcelas + "x de " + brl(Math.round(total / o.parcelas * 100) / 100))),
+        el("tr", null, el("td", null, "Recebimento"), el("td", null, o.entrega_tipo === "entrega" ? "Entrega" : "Retirada na loja"))),
+      o.entrega_tipo === "entrega" && o.entrega_endereco ? el("p", { style: "color:var(--mut);font-size:13.5px;margin-top:6px" }, o.entrega_endereco) : null,
+      o.status === "recusado" && o.motivo_recusa ? el("p", { style: "color:var(--red-tx);font-size:13.5px;margin-top:8px;font-weight:600" }, "Motivo: " + o.motivo_recusa) : null,
+      o.status === "pendente" ? el("button", { class: "btn btn-ghost btn-sm", style: "margin-top:14px", onclick: () => cancelarPedido(o) }, "Cancelar pedido") : null);
+    return el("details", { class: "compra" },
+      el("summary", null,
+        el("div", { class: "pc-info" }, el("h3", null, "Pedido #" + o.numero), el("p", null, new Date(o.criado_em).toLocaleDateString("pt-BR") + " · " + o.itens.length + (o.itens.length === 1 ? " item" : " itens"))),
+        el("div", { class: "sm-dir" }, el("div", { class: "pc-valor" }, brl(total)), chip(rot, tom))),
+      corpo);
+  });
+  return [el("div", { class: "secao", style: "margin-top:18px" }, el("h2", null, "Pedidos pelo app")), el("div", { class: "lista grade", style: "margin-top:10px" }, cartoes),
+    el("div", { class: "secao", style: "margin-top:22px" }, el("h2", null, "Suas compras"))];
+}
+
+/* ====== CARTÃO VIRTUAL ====== */
+let CARTAO = null, cartaoCarregando = false, cartaoErro = "";
+async function carregarCartao() {
+  if (cartaoCarregando) return;
+  cartaoCarregando = true; cartaoErro = "";
+  try {
+    CARTAO = await rpcPortal("portal_cartao", { p_codigo: codigoAtual });
+    if (!CARTAO) cartaoErro = "Link inválido ou desativado.";
+  } catch (e) { cartaoErro = "Não foi possível carregar o cartão. Verifique sua conexão."; }
+  cartaoCarregando = false;
+  if (estado && !pagando && !lojaTela && aba === "cartao") desenhar();
+}
+const agruparCodigo = c => String(c).replace(/(.{8})/g, "$1 ").trim();
+
+function telaCartao(s) {
+  const cab = el("div", { class: "saudacao" }, el("h1", null, "Cartão"), el("p", null, "Seu cartão da loja, sempre com você."));
+  if (!CARTAO) {
+    if (!cartaoCarregando && !cartaoErro) carregarCartao();
+    return [cab, cartaoErro
+      ? el("div", { class: "vazio", style: "margin-top:16px" }, cartaoErro, el("div", { style: "margin-top:12px" }, el("button", { class: "btn btn-ghost btn-sm", onclick: () => { cartaoErro = ""; carregarCartao(); desenhar(); } }, "Tentar de novo")))
+      : el("div", { style: "margin-top:16px;display:flex;flex-direction:column;gap:12px" }, el("div", { class: "sk", style: "height:200px" }), el("div", { class: "sk", style: "height:150px" }))];
+  }
+  const k = CARTAO.cartao, c = CARTAO.credito;
+  if (!k) {
+    return [cab, el("section", { class: "card", style: "margin-top:16px;text-align:center" },
+      el("div", { class: "ok-icone", style: "background:var(--card2);color:var(--mut)" }, ico("cartao", 32)),
+      el("h2", { style: "font-size:19px;font-weight:800;margin-top:14px" }, "Você ainda não tem o cartão da loja"),
+      el("p", { style: "color:var(--mut);margin-top:8px" }, "Com o cartão você compra pelo app e na loja usando o seu limite. Fale com a ZER01 para solicitar o seu."),
+      CFG.WHATSAPP ? el("a", { class: "btn btn-primary btn-bloco", style: "margin-top:18px", href: msgWhats("Olá! Quero solicitar o cartão da loja ZER01."), rel: "noopener" }, ico("whatsapp", 20), "Solicitar meu cartão") : null)];
+  }
+  const ativo = k.status === "ativo";
+  const nome = (CARTAO.cliente && CARTAO.cliente.nome ? CARTAO.cliente.nome : "").trim();
+  const desde = k.emitido_em ? new Date(k.emitido_em).toLocaleDateString("pt-BR", { month: "2-digit", year: "numeric" }) : "";
+  const rotStatus = { ativo: "Ativo", bloqueado: "Bloqueado", cancelado: "Cancelado" }[k.status] || k.status;
+
+  const face = el("div", { class: "cartao-virtual" + (ativo ? "" : " inativo"), "aria-label": "Cartão da loja" },
+    el("div", { class: "cv-topo" }, el("img", { src: "logo.png", alt: "ZER01 Moda Masculina" }), el("span", null, "CARTÃO DA LOJA")),
+    el("div", null,
+      el("p", { class: "cv-codigo" }, agruparCodigo(k.codigo)),
+      el("div", { class: "cv-rodape" }, el("p", { class: "cv-nome" }, nome), chip(rotStatus, ativo ? "ok" : "red"))),
+    desde ? el("span", { class: "cv-desde" }, "Cliente desde " + desde) : null);
+
+  const base = Number(CARTAO.limite_base || 0), temp = Number(CARTAO.limite_temporario || 0);
+  const aberto = Number(c.em_aberto), reservado = Number(c.reservado), disp = Number(c.disponivel);
+  const total = c.aprovado == null ? 0 : Number(c.aprovado);
+  const usado = Math.min(aberto + reservado, total), pct = total > 0 ? Math.round(usado / total * 100) : 0;
+  const lin = (r, v, cls) => el("div", { class: "lin " + (cls || "") }, el("span", null, r), el("strong", null, v));
+
+  const blocos = [face];
+  if (ativo) blocos.push(el("section", { class: "card barcode-card" },
+    el("div", { class: "barcode-box" }, el("div", { id: "barcode", class: "barcode" })),
+    el("p", { class: "dica", style: "text-align:center;margin-top:12px" }, "Mostre este código no caixa da loja. Se precisar, aumente o brilho da tela.")));
+  else blocos.push(el("div", { class: "aviso-atraso" }, ico("alert", 18), "Este cartão está " + rotStatus.toLowerCase() + ". Fale com a loja."));
+
+  blocos.push(el("section", { class: "card" },
+    el("p", { class: "rotulo", style: "display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:600;font-size:14px" }, el("i", { class: "barra", style: "display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--red)" }), "Limite disponível"),
+    el("p", { class: "valor-grande medio", style: "margin-top:8px;font-weight:800;line-height:1.05" }, c.aprovado == null ? "—" : brl(disp)),
+    c.aprovado != null ? el("div", { class: "barra-limite", role: "img", "aria-label": pct + "% do limite em uso" }, el("i", { style: "width:" + pct + "%" })) : null,
+    el("div", { class: "resumo-compra", style: "margin-top:12px" },
+      lin("Limite aprovado", c.aprovado == null ? "Em análise" : brl(base)),
+      temp > 0 ? lin("Aumento temporário", "+ " + brl(temp)) : null,
+      lin("Em aberto", brl(aberto)),
+      reservado > 0 ? lin("Pedidos aguardando a loja", brl(reservado)) : null)));
+  if (ativo && !c.elegivel) blocos.push(el("div", { class: "aviso-atraso" }, ico("alert", 18), c.motivo));
+  blocos.push(el("button", { class: "btn btn-primary btn-bloco", onclick: () => irPara("loja") }, ico("loja", 20), "Comprar na loja"));
+  return [cab, el("div", { class: "col", style: "margin-top:16px;max-width:460px;margin-left:auto;margin-right:auto" }, blocos)];
+}
+
+function montarBarcode() {
+  const alvo = document.getElementById("barcode");
+  if (!alvo || !CARTAO || !CARTAO.cartao) return;
+  if (typeof JsBarcode === "undefined") { alvo.textContent = "Código: " + CARTAO.cartao.codigo; return; }
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  alvo.replaceChildren(svg);
+  try {
+    JsBarcode(svg, CARTAO.cartao.codigo, { format: "CODE128", displayValue: false, height: 80, margin: 0, width: 2 });
+    const w = parseFloat(svg.getAttribute("width")), h = parseFloat(svg.getAttribute("height"));
+    if (w && h) { svg.setAttribute("viewBox", "0 0 " + w + " " + h); svg.setAttribute("preserveAspectRatio", "none"); svg.removeAttribute("width"); svg.removeAttribute("height"); svg.style.width = "100%"; svg.style.height = "84px"; svg.style.display = "block"; }
+  } catch (e) { alvo.textContent = "Código: " + CARTAO.cartao.codigo; }
+}
+
 /* ====== MONTAGEM ====== */
 let estado = null, aba = "inicio", filtro = "abertas", codigoAtual = "";
-const ABAS = [["inicio", "Início", "home"], ["apagar", "Parcelas", "parcelas"], ["compras", "Compras", "bag"], ["pagamentos", "Histórico", "history"], ["contato", "Contato", "chat"]];
+const ABAS = [["inicio", "Início", "home"], ["loja", "Loja", "loja"], ["cartao", "Cartão", "cartao"], ["apagar", "Parcelas", "parcelas"], ["compras", "Compras", "bag"]];
 
 function irPara(destino, novoFiltro) {
   aba = destino;
   if (novoFiltro) filtro = novoFiltro;
-  pagando = null;
+  pagando = null; lojaTela = null;
+  if (produtoAberto) removerSheet();
   desenhar();
   window.scrollTo(0, 0);
 }
@@ -747,8 +1308,8 @@ function irPara(destino, novoFiltro) {
 function desenhar() {
   const s = estado;
   const nome = s.cliente && s.cliente.nome ? s.cliente.nome.trim() : "";
-  const telas = { inicio: telaInicio, apagar: telaParcelas, compras: telaCompras, pagamentos: telaHistorico, contato: telaContato };
-  const conteudo = pagando ? telaCobranca(s, pagando) : telas[aba](s);
+  const telas = { inicio: telaInicio, loja: telaLoja, cartao: telaCartao, apagar: telaParcelas, compras: telaCompras, pagamentos: telaHistorico, contato: telaContato };
+  const conteudo = pagando ? telaCobranca(s, pagando) : lojaTela === "carrinho" && LOJA ? telaCarrinho(s) : lojaTela === "ok" ? telaPedidoOk(s) : telas[aba](s);
 
   $app.replaceChildren(
     el("header", { class: "topo" }, el("div", { class: "topo-in" },
@@ -757,10 +1318,11 @@ function desenhar() {
         el("button", { role: "tab", "aria-selected": String(!pagando && aba === id), onclick: () => irPara(id) },
           ico(icone, 22), rotulo,
           id === "apagar" && s.atrasadas.length ? el("span", { class: "badge" }, s.atrasadas.length) : null))),
-      el("div", { class: "avatar", title: nome, "aria-hidden": "true" }, nome ? nome.charAt(0).toUpperCase() : "Z"))),
+      el("button", { class: "avatar", title: "Contato", "aria-label": "Contato e conta", onclick: () => irPara("contato") }, nome ? nome.charAt(0).toUpperCase() : "Z"))),
     el("main", { class: "tela" }, conteudo)
   );
   if (pagando) montarQR();
+  else if (aba === "cartao" && !lojaTela) montarBarcode();
 }
 
 function mostrarEntrada(titulo, texto) {
@@ -803,6 +1365,8 @@ async function carregar() {
     pagando = null;
     estado = preparar(dados);
     desenhar();
+    LOJA = null; lojaCarregando = false; carregarLoja();
+    CARTAO = null; cartaoCarregando = false; cartaoErro = "";
     if (primeira) { ajustarEndereco(codigoAtual); manifestoComCodigo(codigoAtual); }
   } catch (e) {
     if (estado) { alert("Não foi possível atualizar agora. Tente de novo em instantes."); return; }
