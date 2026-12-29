@@ -358,10 +358,10 @@ function ico(nome, tam) {
 }
 const chip = (texto, tom) => el("span", { class: "chip " + (tom || "") }, texto);
 
-function toast(msg, tipo) {
+function toast(msg, tipo, ms) {
   const t = el("div", { class: "toast " + (tipo === "erro" ? "erro" : ""), role: "status" }, msg);
   document.getElementById("toasts").append(t);
-  setTimeout(() => t.remove(), 3600);
+  setTimeout(() => t.remove(), ms || 3600);
 }
 
 /* ====== ACESSO AOS DADOS ====== */
@@ -654,6 +654,19 @@ function refazerLista(qual) {
   if (nova) alvo.replaceWith(nova);
 }
 
+/* Quando a busca não acha nada no grupo atual, procura nos outros e oferece ir até lá. */
+function vazioCarnes(est, termo, termoNum, comCarne, semCarne) {
+  const casa = c => normalizar(c.nome).includes(termo) || (termoNum && soDigitos(c.cpf_cnpj).includes(termoNum)) || (termoNum && soDigitos(c.telefone).includes(termoNum));
+  const base = est.filtro === "sem" ? "Nenhum cliente com dívida está sem carnê." : "Nenhum carnê encontrado.";
+  if (!termo) return base;
+  const grupos = [["carnes", "Carnês ativos", comCarne], ["sem", "Com dívida, sem carnê", semCarne], ["todos", "Todos", D.clientes.filter(c => c.n_parcelas > 0 || c.carne)]].filter(g => g[0] !== est.filtro);
+  const achou = grupos.map(([id, nome, lista]) => [id, nome, lista.filter(casa).length]).find(g => g[2] > 0);
+  if (!achou) return base;
+  return el("div", null, base, el("div", { style: "margin-top:12px" },
+    el("button", { class: "btn btn-primary btn-sm", onclick: () => { est.filtro = achou[0]; desenhar(); } },
+      achou[2] + (achou[2] === 1 ? " cliente encontrado" : " clientes encontrados") + " em \"" + achou[1] + "\"")));
+}
+
 function paginaCarnes() {
   const est = estadoTela.carnes;
   const semCarne = D.clientes.filter(c => !c.carne && c.aberto > 0);
@@ -687,7 +700,7 @@ function paginaCarnes() {
       filtros([["carnes", "Carnês ativos", comCarne.length], ["sem", "Com dívida, sem carnê", semCarne.length], ["todos", "Todos", null]], est.filtro, id => { est.filtro = id; desenhar(); })),
     el("div", { id: "lista-carnes" }, listaTabela("--cols:minmax(200px,2fr) 120px 80px 70px 90px 90px 120px 210px",
       ["Cliente", "Valor total", "Parcelas", "Pagas", "Pendentes", "Atrasadas", "Situação", ""], linhas, lista.length, "cliente",
-      est.filtro === "sem" ? "Nenhum cliente com dívida está sem carnê." : "Nenhum carnê encontrado."))
+      vazioCarnes(est, termo, termoNum, comCarne, semCarne)))
   ];
 }
 
@@ -733,9 +746,37 @@ function paginaCobrancas() {
   ];
 }
 
+let PAGCFG = null;
+async function carregarPagCfg() { PAGCFG = await rpc("admin_pagamento_config"); }
+
+function caixaChavePadrao() {
+  const ativas = (CHAVES || []).filter(k => k.ativo);
+  const sel = el("select", { class: "campo", id: "pad-chave", "aria-label": "Chave padrão" },
+    el("option", { value: "" }, "Nenhuma (não criar carnê automático)"),
+    ativas.map(k => el("option", { value: k.chave }, k.nome + (k.banco ? " · " + k.banco : "") + " · " + maskChave(k.chave))));
+  sel.value = PAGCFG && PAGCFG.chave_pix && ativas.some(k => k.chave === PAGCFG.chave_pix) ? PAGCFG.chave_pix : "";
+  const multa = el("input", { class: "campo", id: "pad-multa", type: "number", step: "0.01", min: "0", max: "20", inputmode: "decimal", value: String(PAGCFG ? Number(PAGCFG.multa) : 2) });
+  const juros = el("input", { class: "campo", id: "pad-juros", type: "number", step: "0.001", min: "0", max: "1", inputmode: "decimal", value: String(PAGCFG ? Number(PAGCFG.juros) : 0.033) });
+  const erro = el("p", { class: "erro", role: "alert" });
+  return el("section", { class: "caixa", style: "margin-bottom:16px" },
+    el("h3", { style: "font-size:15.5px;font-weight:800" }, "Chave padrão para novos carnês"),
+    el("p", { style: "margin-top:4px" }, "Usada para criar o carnê automaticamente quando um pedido do app é aprovado para um cliente que ainda não tem carnê. Sem uma chave padrão, esse cliente não consegue pagar pelo app."),
+    el("div", { class: "campo-grupo", style: "margin-top:12px" }, el("label", { for: "pad-chave" }, "Chave Pix"), sel),
+    el("div", { class: "form-linha dois" },
+      el("div", { class: "campo-grupo", style: "margin-top:4px" }, el("label", { for: "pad-multa" }, "Multa por atraso (%)"), multa),
+      el("div", { class: "campo-grupo", style: "margin-top:4px" }, el("label", { for: "pad-juros" }, "Juros por dia (%)"), juros)),
+    erro,
+    el("div", { class: "botoes" }, el("button", { class: "btn btn-primary btn-sm", onclick: async ev => {
+      erro.textContent = ""; ev.currentTarget.disabled = true;
+      try { await rpc("admin_pagamento_config_salvar", { p_chave: sel.value || null, p_multa: Number(multa.value), p_juros: Number(juros.value) }); await carregarPagCfg(); desenhar(); toast("Chave padrão salva."); }
+      catch (e) { erro.textContent = mensagemErro(e); ev.currentTarget.disabled = false; }
+    } }, "Salvar chave padrão")));
+}
+
 function paginaPix() {
   const ca = el("div", { class: "chaves" });
-  if (!CHAVES) { ca.append(el("div", { class: "sk", style: "height:120px" })); carregarChaves().then(() => { if (pagina === "pix") desenhar(); }).catch(e => toast(mensagemErro(e), "erro")); }
+  const pronto = CHAVES && PAGCFG;
+  if (!pronto) { ca.append(el("div", { class: "sk", style: "height:120px" })); Promise.all([carregarChaves(), carregarPagCfg()]).then(() => { if (pagina === "pix") desenhar(); }).catch(e => toast(mensagemErro(e), "erro")); }
   else if (!CHAVES.length) ca.append(el("div", { class: "vazio", style: "grid-column:1/-1" }, "Nenhuma chave Pix cadastrada ainda."));
   else CHAVES.forEach(k => ca.append(el("article", { class: "chave" },
     el("div", { class: "linha" }, el("h3", { style: "flex:1;min-width:0" }, k.nome), chip(k.ativo ? "Ativa" : "Inativa", k.ativo ? "ok" : "")),
@@ -749,6 +790,7 @@ function paginaPix() {
   return [
     cabPagina("Chaves Pix", "Chaves usadas nos carnês e na página de pagamento.",
       el("button", { class: "btn btn-primary", onclick: () => abrirFormPix(null) }, ico("mais", 18), "Nova chave")),
+    pronto ? caixaChavePadrao() : null,
     ca
   ];
 }
@@ -785,7 +827,7 @@ function conteudoCliente(c, det) {
   const blocos = [];
 
   blocos.push(el("div", { class: "bloco", style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
-    chip(c.sit[0], c.sit[1]), c.telefone ? el("span", { style: "color:var(--mut);font-size:13.5px" }, maskTel(c.telefone)) : null));
+    chip(c.sit[0], c.sit[1]), !c.carne ? chip("Sem carnê", "warn") : null, c.telefone ? el("span", { style: "color:var(--mut);font-size:13.5px" }, maskTel(c.telefone)) : null));
   blocos.push(el("div", { class: "stats3" },
     el("div", null, el("span", null, "Em aberto"), el("strong", null, brl(c.aberto))),
     el("div", null, el("span", null, "Em atraso"), el("strong", { style: c.atraso > 0 ? "color:var(--red-tx)" : "" }, brl(c.atraso))),
@@ -1052,7 +1094,11 @@ function abrirPedido(id) {
         el("div", { class: "mini" }, el("div", null, "Disponível para este pedido"), el("div", { class: "v", style: "color:" + (ok ? "var(--ok)" : "var(--red-tx)") }, brl(Math.max(livre, 0)))),
         !k.elegivel ? el("p", { style: "color:var(--red-tx);margin-top:8px;font-weight:600" }, k.motivo) : (!ok ? el("p", { style: "color:var(--red-tx);margin-top:8px;font-weight:600" }, "O limite disponível não cobre este pedido.") : null))));
   }
-  if (p.status === "recusado" && p.motivo_recusa) corpo.append(el("div", { class: "bloco" }, el("h4", null, "Motivo da recusa"), el("div", { class: "caixa" }, el("p", { style: "color:var(--tx)" }, p.motivo_recusa))));
+  const cliBase = D.porId.get(p.cliente.id);
+  if (p.status === "pendente" && cliBase && !cliBase.carne) corpo.append(el("div", { class: "bloco" }, el("div", { class: "caixa" },
+    el("p", { style: "color:var(--warn);font-weight:700" }, "Este cliente ainda não tem carnê."),
+    el("p", { style: "margin-top:4px" }, "Ao aprovar, o carnê é criado automaticamente com a chave padrão definida em Chaves Pix. Sem ela, o cliente não consegue pagar pelo app."))));
+  if ((p.status === "recusado" || p.status === "cancelado") && p.motivo_recusa) corpo.append(el("div", { class: "bloco" }, el("h4", null, p.status === "cancelado" ? "Motivo do cancelamento" : "Motivo da recusa"), el("div", { class: "caixa" }, el("p", { style: "color:var(--tx)" }, p.motivo_recusa))));
   if (p.decidido_em) corpo.append(el("p", { style: "color:var(--mut);font-size:13px;margin-top:14px" }, (p.status === "cancelado" ? "Cancelado" : p.status === "aprovado" ? "Aprovado" : "Recusado") + " em " + dataHora(p.decidido_em) + (p.decidido_por && p.decidido_por !== "cliente" ? " por " + p.decidido_por : p.decidido_por === "cliente" ? " pelo cliente" : "")));
   if (p.status === "aprovado") corpo.append(el("p", { style: "color:var(--ok);font-size:13.5px;margin-top:8px;font-weight:600" }, "Venda criada no cartão da loja. As parcelas já aparecem em Cobranças."));
 
@@ -1075,10 +1121,12 @@ async function aprovarPedido(p, botao, erro) {
   if (!confirm("Aprovar o pedido #" + p.numero + " de " + p.cliente.nome + "?\n\nSerá criada uma venda no cartão da loja de " + brl(p.total) + " em " + p.parcelas + "x.")) return;
   erro.textContent = ""; botao.disabled = true;
   try {
-    await rpc("admin_pedido_aprovar", { p_pedido_id: p.id });
+    const r = await rpc("admin_pedido_aprovar", { p_pedido_id: p.id });
     await Promise.all([carregarPedidos(), carregarPainel()]);
     fecharJanela(); desenhar();
-    toast("Pedido aprovado. Venda criada.");
+    if (r && r.sem_carne) toast("Pedido aprovado, mas o cliente está sem carnê e não consegue pagar pelo app. Defina a chave padrão em Chaves Pix ou gere o carnê dele.", "erro", 9000);
+    else if (r && r.carne_criado) toast("Pedido aprovado. Venda e carnê criados.");
+    else toast("Pedido aprovado. Venda criada.");
     abrirPedido(p.id);
   } catch (e) { erro.textContent = mensagemErro(e); botao.disabled = false; }
 }

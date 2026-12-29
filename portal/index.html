@@ -495,7 +495,10 @@ function cartaoParcela(p) {
       el("div", { class: "pc-valor" }, brl(p.status === "paga" ? p.valor : p.restante))),
     el("div", { class: "pc-pe" },
       chip(quando(p), tom),
-      pagavel ? el("button", { class: "btn btn-primary btn-sm", onclick: () => abrirPagamento(p) }, "Pagar") : null));
+      pagavel ? el("button", { class: "btn btn-primary btn-sm", onclick: () => abrirPagamento(p) }, "Pagar")
+        : (estado && !estado.pix_disponivel && p.status !== "paga" && CFG.WHATSAPP)
+          ? el("a", { class: "btn btn-ghost btn-sm", rel: "noopener", href: msgWhats("Olá! Quero pagar a " + rotuloParcela(p).toLowerCase() + " da compra \"" + p.nome + "\" (" + brl(p.restante) + "). Como faço?") }, ico("whatsapp", 16), "Como pagar")
+          : null));
 }
 
 function itemPagamento(s, g) {
@@ -1199,7 +1202,7 @@ function secaoPedidos() {
         el("tr", null, el("td", null, "Parcelamento"), el("td", null, o.parcelas + "x de " + brl(Math.round(total / o.parcelas * 100) / 100))),
         el("tr", null, el("td", null, "Recebimento"), el("td", null, o.entrega_tipo === "entrega" ? "Entrega" : "Retirada na loja"))),
       o.entrega_tipo === "entrega" && o.entrega_endereco ? el("p", { style: "color:var(--mut);font-size:13.5px;margin-top:6px" }, o.entrega_endereco) : null,
-      o.status === "recusado" && o.motivo_recusa ? el("p", { style: "color:var(--red-tx);font-size:13.5px;margin-top:8px;font-weight:600" }, "Motivo: " + o.motivo_recusa) : null,
+      (o.status === "recusado" || o.status === "cancelado") && o.motivo_recusa ? el("p", { style: "color:var(--red-tx);font-size:13.5px;margin-top:8px;font-weight:600" }, "Motivo: " + o.motivo_recusa) : null,
       o.status === "pendente" ? el("button", { class: "btn btn-ghost btn-sm", style: "margin-top:14px", onclick: () => cancelarPedido(o) }, "Cancelar pedido") : null);
     return el("details", { class: "compra" },
       el("summary", null,
