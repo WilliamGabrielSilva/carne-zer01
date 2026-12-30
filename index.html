@@ -1346,7 +1346,7 @@ function abrirProdutoForm(prod) {
     erro,
     el("div", { style: "margin-top:12px;display:flex;flex-direction:column;gap:10px" }, botaoSalvar,
       novo ? null : el("button", { type: "button", class: "btn btn-perigo btn-bloco", onclick: async () => {
-        if (!confirm("Excluir o produto \"" + prod.nome + "\"?\n\nSe ele já tiver pedidos, será preciso desativar em vez de excluir.")) return;
+        if (!confirm("Excluir o produto \"" + prod.nome + "\"?\n\nO histórico de pedidos e vendas dele continua guardado. Esta ação não pode ser desfeita.")) return;
         try { await rpc("admin_produto_excluir", { p_id: id }); await carregarCatalogo(); fecharJanela(); desenhar(); toast("Produto excluído."); }
         catch (e) { erro.textContent = mensagemErro(e); }
       } }, ico("lixo", 16), "Excluir produto")));
